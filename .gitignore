@@ -3,4 +3,7 @@ dist/
 .venv/
 __pycache__/
 .cache/
-ml/sentiment/artifacts/
+ml/sentiment/artifacts/*
+!ml/sentiment/artifacts/*.joblib
+!ml/sentiment/artifacts/metadata.json
+!ml/sentiment/artifacts/*_metrics.json

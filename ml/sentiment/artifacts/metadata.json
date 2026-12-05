@@ -1,0 +1,764 @@
+{
+  "selectedModel": "mlp",
+  "labels": {
+    "negative": "Negatif",
+    "neutral": "Netral",
+    "positive": "Positif"
+  },
+  "classOrder": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "input": {
+    "maxLength": 2000
+  },
+  "source": {
+    "name": "IndoNLU SmSA",
+    "url": "https://github.com/IndoNLP/indonlu/tree/ce728f6926a36174b9923dfe49d6a6839b6e9bb7/dataset/smsa_doc-sentiment-prosa",
+    "paperUrl": "https://aclanthology.org/2020.aacl-main.85/",
+    "revision": "ce728f6926a36174b9923dfe49d6a6839b6e9bb7",
+    "sha256": {
+      "train": "50f38ceed9b31521bf1581e126620532cc9b790712938159a2cdcf6906977a9b",
+      "validation": "6ab41ddc9d58a35086f05ebd2e209c74cb03d87d4f51d6abdfba674eafbefa74",
+      "test": "4e8016daa8e4e1b193f2a28a79d3a7804dd4e3f926a3ab7e8a64264f5f416a6f"
+    }
+  },
+  "dataset": {
+    "raw": {
+      "train": 11000,
+      "validation": 1260,
+      "test": 500
+    },
+    "clean": {
+      "train": 10919,
+      "validation": 1260,
+      "test": 500
+    },
+    "classCounts": {
+      "train": {
+        "positive": 6376,
+        "neutral": 1136,
+        "negative": 3407
+      },
+      "validation": {
+        "neutral": 131,
+        "negative": 394,
+        "positive": 735
+      },
+      "test": {
+        "negative": 204,
+        "positive": 208,
+        "neutral": 88
+      }
+    },
+    "normalizedTextOverlap": {
+      "trainValidation": 14,
+      "trainTest": 0,
+      "validationTest": 0
+    },
+    "mixed": {
+      "train": 1347,
+      "validation": 116,
+      "test": 463
+    },
+    "mixedSource": "https://doi.org/10.5281/zenodo.20695458",
+    "webTraining": {
+      "appReviewCount": 13196,
+      "appReviewSource": "https://doi.org/10.5281/zenodo.8268213",
+      "additionalNativeTrain": 118,
+      "additionalSyntheticContrastTrain": 150
+    }
+  },
+  "examples": [
+    {
+      "label": "positive",
+      "text": "Fiturnya simple banget dan everything works as expected."
+    },
+    {
+      "label": "neutral",
+      "text": "Meeting hari ini mulai jam 10.00 di ruang tiga."
+    },
+    {
+      "label": "negative",
+      "text": "This app is awful, sering error dan sama sekali nggak bisa dipakai."
+    }
+  ],
+  "comparisonPolicy": {
+    "minimumMargin": 0.2,
+    "disagreement": true,
+    "selection": "Select from the held-out validation rows only, maximise accuracy of unflagged SVM cases with at least 65% validation coverage. Fall back to disagreement alone if no option meets coverage."
+  },
+  "webBenchmark": {
+    "id": "combined-final",
+    "count": 6426289,
+    "humanLabelCount": 40773,
+    "sources": [
+      {
+        "id": "app_freefire",
+        "name": "Free Fire",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/free-fire-and-free-fire-max-dataset",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 429028
+      },
+      {
+        "id": "app_shopee",
+        "name": "Shopee Play Store",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/shopee-review-playstore",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 423486
+      },
+      {
+        "id": "app_tiktok",
+        "name": "TikTok Play Store",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/tiktok-reviews-playstore",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 417189
+      },
+      {
+        "id": "app_whatsapp",
+        "name": "WhatsApp",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/whatsapp-playstore-review",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 413834
+      },
+      {
+        "id": "app_dana",
+        "name": "DANA Play Store",
+        "url": "https://www.kaggle.com/datasets/ireddragonicy/dana-rating-and-review-google-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 413688
+      },
+      {
+        "id": "product_tokopedia",
+        "name": "Ulasan produk Tokopedia",
+        "url": "https://www.kaggle.com/datasets/musabiam/tokopedia-product-and-review-dataset",
+        "labelMethod": "Rating pengguna",
+        "count": 385497
+      },
+      {
+        "id": "legacy_startup",
+        "name": "Aplikasi startup",
+        "url": "https://www.kaggle.com/datasets/rezkyyayang/reviews-of-indonesian-app-startups-on-playstore",
+        "labelMethod": "Rating pengguna",
+        "count": 375483
+      },
+      {
+        "id": "app_gojek",
+        "name": "Gojek",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/gojek-playstore-reviews",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 369330
+      },
+      {
+        "id": "app_grab",
+        "name": "Grab",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/grab-taxi-review-dataset",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 366696
+      },
+      {
+        "id": "legacy_commerce",
+        "name": "Belanja daring",
+        "url": "https://www.kaggle.com/datasets/satyaahb/ecommerce-ratings-and-reviews-in-bahasa-indonesia",
+        "labelMethod": "Rating pengguna",
+        "count": 353339
+      },
+      {
+        "id": "app_brimo",
+        "name": "BRImo",
+        "url": "https://www.kaggle.com/datasets/ireddragonicy/brimo-google-play-reviews",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 323694
+      },
+      {
+        "id": "legacy_igar",
+        "name": "Layanan publik",
+        "url": "https://data.mendeley.com/datasets/7zryc6k76z/3",
+        "labelMethod": "Rating pengguna",
+        "count": 285403
+      },
+      {
+        "id": "legacy_games",
+        "name": "Mobile Legends",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/mobile-legend-playstore-dataset",
+        "labelMethod": "Rating pengguna",
+        "count": 250000
+      },
+      {
+        "id": "app_alquran",
+        "name": "Al-Quran",
+        "url": "https://www.kaggle.com/datasets/dewanakretarta/alquran-review-dataset",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 249669
+      },
+      {
+        "id": "app_ovo",
+        "name": "OVO",
+        "url": "https://www.kaggle.com/datasets/ireddragonicy/ovo-rating-and-review-google-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 209683
+      },
+      {
+        "id": "app_mandiri",
+        "name": "Livin' by Mandiri",
+        "url": "https://www.kaggle.com/datasets/syifaiqlima/livin-by-mandiri-reviews-dataset",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 159151
+      },
+      {
+        "id": "app_genshin",
+        "name": "Genshin Impact",
+        "url": "https://www.kaggle.com/datasets/breaddddd/review-play-store-of-genshinimpact-id",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 117374
+      },
+      {
+        "id": "product_culinary",
+        "name": "Kuliner Yogyakarta",
+        "url": "https://www.kaggle.com/datasets/andhikayuana/culinary-business-google-maps-review-yogyakarta",
+        "labelMethod": "Rating pengguna",
+        "count": 89212
+      },
+      {
+        "id": "app_spotify",
+        "name": "Spotify",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/spotify-app-reviews-from-google-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 79124
+      },
+      {
+        "id": "app_instagram",
+        "name": "Instagram Play Store",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/instagram-app-reviews-from-google-play",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 75187
+      },
+      {
+        "id": "app_gopay",
+        "name": "GoPay",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/gopay-app-reviews-from-google-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 69332
+      },
+      {
+        "id": "product_tokopedia2",
+        "name": "Kategori produk Tokopedia",
+        "url": "https://www.kaggle.com/datasets/potatokat/tokopedia-reviews",
+        "labelMethod": "Rating pengguna",
+        "count": 59585
+      },
+      {
+        "id": "app_telegram",
+        "name": "Telegram",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/telegram-app-reviews-from-google-play",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 57225
+      },
+      {
+        "id": "app_byond",
+        "name": "BYOND by BSI",
+        "url": "https://www.kaggle.com/datasets/achmadathazayyan/review-aplikasi-bank-syariah-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 48798
+      },
+      {
+        "id": "app_facebook",
+        "name": "Facebook",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/facebook-app-reviews-from-google-play",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 47714
+      },
+      {
+        "id": "app_jago",
+        "name": "Bank Jago",
+        "url": "https://www.kaggle.com/datasets/achmadathazayyan/review-aplikasi-bank-syariah-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 40884
+      },
+      {
+        "id": "product_lazada",
+        "name": "Produk Lazada",
+        "url": "https://www.kaggle.com/datasets/grikomsn/lazada-indonesian-reviews",
+        "labelMethod": "Rating pengguna",
+        "count": 33037
+      },
+      {
+        "id": "app_tix",
+        "name": "TIX ID",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/tix-id-app-reviews-from-google-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 28720
+      },
+      {
+        "id": "byu",
+        "name": "Komentar by.U di Instagram dan X",
+        "url": "https://zenodo.org/records/5491771",
+        "labelMethod": "Komentar hasil prapemrosesan dan label dari berkas prediksi penerbit. Anotasi manusia belum terverifikasi.",
+        "count": 28095
+      },
+      {
+        "id": "app_aladin",
+        "name": "Bank Aladin",
+        "url": "https://www.kaggle.com/datasets/achmadathazayyan/review-aplikasi-bank-syariah-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 25124
+      },
+      {
+        "id": "youtube_debates",
+        "name": "Komentar debat YouTube",
+        "url": "https://doi.org/10.34820/FK2/X7FPFW",
+        "labelMethod": "Raw comments joined by ID. Publisher emotions were assigned with GPT-3.5 assistance. Joy/trust are positive and anger/disgust/fear/sadness are negative. Both-sided or uncertain-only records are excluded. Candidate indicators are unused.",
+        "count": 24810
+      },
+      {
+        "id": "app_tiket",
+        "name": "Tiket.com",
+        "url": "https://www.kaggle.com/datasets/sasyablossom/tiket-com-app-sentiment-analysis-reviews",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 22974
+      },
+      {
+        "id": "politics",
+        "name": "X tentang calon presiden",
+        "url": "https://data.mendeley.com/datasets/7w5zvr8jgp/5",
+        "labelMethod": "Label positif atau negatif dibantu ahli bahasa. Label dipasangkan ke teks Indonesia asli.",
+        "count": 22236
+      },
+      {
+        "id": "ppkm",
+        "name": "X tentang PPKM",
+        "url": "https://www.kaggle.com/datasets/anggapurnama/twitter-dataset-ppkm",
+        "labelMethod": "Kode penerbit 0 positif, 1 netral, dan 2 negatif. Metode anotasi belum terverifikasi.",
+        "count": 21085
+      },
+      {
+        "id": "yt_currency",
+        "name": "YouTube tentang rupiah",
+        "url": "https://www.kaggle.com/datasets/dzikriraihan/indonesian-youtube-comments-rupiah-melemah",
+        "labelMethod": "Label penerbit manual atau semiotomatis. Tingkat verifikasi per komentar belum diketahui.",
+        "count": 16474
+      },
+      {
+        "id": "app_traveloka",
+        "name": "Traveloka",
+        "url": "https://www.kaggle.com/datasets/rindangchi/traveloka-google-playstore-review",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 13391
+      },
+      {
+        "id": "app_chatgpt",
+        "name": "ChatGPT",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/chatgpt-reviews-from-google-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 12474
+      },
+      {
+        "id": "corpus",
+        "name": "Komentar Corpus Indonesia",
+        "url": "https://zenodo.org/records/15573525",
+        "labelMethod": "Kode rilis 0 netral, 1 positif, 2 negatif. Asal platform dan proses anotasi belum terverifikasi.",
+        "count": 10806
+      },
+      {
+        "id": "kuta",
+        "name": "Pantai Kuta di Google Maps",
+        "url": "https://www.kaggle.com/datasets/rextazy/kuta-beach-raw-dataset-google-maps-reviews",
+        "labelMethod": "Bintang pengunjung pada ulasan mentah dengan filter kosakata Indonesia.",
+        "count": 7668
+      },
+      {
+        "id": "jakarta_restaurants",
+        "name": "Restoran Jakarta",
+        "url": "https://github.com/Sleepy-Natto/jakarta-restaurant-sentiment-data",
+        "labelMethod": "Rating proxy: 1–2 negative, 3 neutral, 4–5 positive.",
+        "count": 6448
+      },
+      {
+        "id": "stock_nonblue",
+        "name": "X tentang saham nonunggulan",
+        "url": "https://data.mendeley.com/datasets/rkpkkd2mhf/4",
+        "labelMethod": "Mayoritas tiga anotator untuk sentimen saham. Kategori tidak relevan dikeluarkan.",
+        "count": 5735
+      },
+      {
+        "id": "yt_food",
+        "name": "YouTube tentang program makan bergizi",
+        "url": "https://www.kaggle.com/datasets/dzikriraihan/indonesian-youtube-comments-mbg-program",
+        "labelMethod": "Proksi dari prediksi RoBERTa milik penerbit pada komentar satu video.",
+        "count": 4778
+      },
+      {
+        "id": "telemedicine_reviews",
+        "name": "Ulasan telemedisin",
+        "url": "https://doi.org/10.17632/rmmmf2dp8d.3",
+        "labelMethod": "Anotasi teks manusia",
+        "count": 3235
+      },
+      {
+        "id": "tourism_maps",
+        "name": "Wisata Pacitan di Google Maps",
+        "url": "https://www.kaggle.com/datasets/wildanabid19/google-maps-review-dataset",
+        "labelMethod": "Teks asli dari file mentah. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 3217
+      },
+      {
+        "id": "id_smsa_stock",
+        "name": "Diskusi saham di X",
+        "url": "https://doi.org/10.17632/tn4vzs8tdw.3",
+        "labelMethod": "Tiga kelas beranotasi manusia pada teks finansial Indonesia.",
+        "count": 3185
+      },
+      {
+        "id": "indoeng_shopee",
+        "name": "Shopee",
+        "url": "https://doi.org/10.17632/p6prw6chsz.2",
+        "labelMethod": "Label rilis",
+        "count": 3000
+      },
+      {
+        "id": "mobile_app_reviews",
+        "name": "Google Play",
+        "url": "https://doi.org/10.5281/zenodo.8268213",
+        "labelMethod": "Label sentimen dari anotasi emosi manusia",
+        "count": 2829
+      },
+      {
+        "id": "app_reddit",
+        "name": "Reddit Play Store",
+        "url": "https://www.kaggle.com/datasets/ahmadseloabadi/reddit-app-review-from-google-play-store",
+        "labelMethod": "Rating pengguna. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 1548
+      },
+      {
+        "id": "jakarta_hotels",
+        "name": "Hotel Pangandaran di Tripadvisor",
+        "url": "https://www.kaggle.com/datasets/andreputrapratama/pangandaran-mcrs-hotel-reviews-dataset",
+        "labelMethod": "Ulasan asli Indonesia. Bintang 1–2 negatif, 3 netral, 4–5 positif.",
+        "count": 1318
+      },
+      {
+        "id": "tiktok_ikn",
+        "name": "Komentar TikTok IKN",
+        "url": "https://www.kaggle.com/datasets/najmarafifah/analisis-sentimen-komentar-tiktok-progres-ikn",
+        "labelMethod": "Publisher binary labels on IKN comments. Blank labels excluded.",
+        "count": 1279
+      },
+      {
+        "id": "rail",
+        "name": "TikTok Whoosh",
+        "url": "https://www.kaggle.com/datasets/taufikprtm/whoosh-sentiment-dataset",
+        "labelMethod": "Tiga label sentimen dari penerbit. Komentar tanpa label disisihkan.",
+        "count": 1238
+      },
+      {
+        "id": "tumpak",
+        "name": "Air terjun Tumpak Sewu",
+        "url": "https://www.kaggle.com/datasets/farhanrofiqi/data-ulasan-wisata-tumpak-sewu",
+        "labelMethod": "Bintang pengunjung pada berkas ulasan Indonesia, dengan filter kosakata.",
+        "count": 1140
+      },
+      {
+        "id": "youtube",
+        "name": "Komentar YouTube Tempo",
+        "url": "https://www.kaggle.com/datasets/yuttasihinggusti/indonesian-political-youtube-comments",
+        "labelMethod": "Penerbit menggunakan leksikon pada komentar yang sudah dibersihkan.",
+        "count": 1083
+      },
+      {
+        "id": "indonglish_twitter",
+        "name": "Indonglish",
+        "url": "https://github.com/laksmitawidya/indonglish-dataset/tree/6252170e6d24971ebbde1d1e4d69ae3c02c82c21/skenario-ori",
+        "labelMethod": "Anotasi teks manusia",
+        "count": 950
+      },
+      {
+        "id": "bogor_coffee",
+        "name": "Kedai kopi Bogor",
+        "url": "https://www.kaggle.com/datasets/mrbuitenzorg/reviews-coffee-shops-in-kota-bogor-indonesia",
+        "labelMethod": "Rating pengunjung Google Maps, dengan filter kosakata Indonesia.",
+        "count": 942
+      },
+      {
+        "id": "abusive",
+        "name": "Umpatan di X",
+        "url": "https://data.mendeley.com/datasets/rk8pjbghct/2",
+        "labelMethod": "Anotasi manusia positif atau negatif untuk teks yang mengandung umpatan.",
+        "count": 811
+      },
+      {
+        "id": "crypto",
+        "name": "Podcast hukum kripto di YouTube",
+        "url": "https://zenodo.org/records/23679359",
+        "labelMethod": "Label yang diusulkan AI dan ditinjau peneliti. Hanya baris analitik berlabel akhir.",
+        "count": 629
+      },
+      {
+        "id": "tokopedia",
+        "name": "Produk Tokopedia",
+        "url": "https://data.mendeley.com/datasets/574v66hf2v/1",
+        "labelMethod": "Published human annotation with nonneutral positive and negative labels.",
+        "count": 600
+      },
+      {
+        "id": "ugm_tweets",
+        "name": "Postingan sehari-hari X",
+        "url": "https://github.com/ridife/dataset-idsa",
+        "labelMethod": "Publisher manual three-way polarity on Indonesian tweets.",
+        "count": 600
+      },
+      {
+        "id": "dana",
+        "name": "DANA",
+        "url": "https://www.kaggle.com/datasets/alexmariosimanjuntak/dana-app-sentiment-review-on-playstore-indonesia",
+        "labelMethod": "Star rating proxy: 1–2 negative, 3 neutral, 4–5 positive",
+        "count": 598
+      },
+      {
+        "id": "mytelkomsel",
+        "name": "MyTelkomsel",
+        "url": "https://github.com/ilyasbrhm/Analisis-Sentimen-IndoBERT",
+        "labelMethod": "Star rating proxy: 1–2 negative, 3 neutral, 4–5 positive",
+        "count": 591
+      },
+      {
+        "id": "ride_hailing",
+        "name": "Ulasan ojek online",
+        "url": "https://github.com/DeAlNu/Indonesian-ride-hailing-reviews",
+        "labelMethod": "Rating proxy: 1–2 negative, 3 neutral, 4–5 positive.",
+        "count": 526
+      },
+      {
+        "id": "instagram_two",
+        "name": "Instagram Mata Najwa",
+        "url": "https://www.kaggle.com/datasets/neltijulianasahera/klasifikasi-treks-sentimen-komentar-instagram",
+        "labelMethod": "Tiga label sentimen dari penerbit. Proses anotasi belum terverifikasi.",
+        "count": 508
+      },
+      {
+        "id": "movie_opinions",
+        "name": "Opini film",
+        "url": "https://github.com/cahkanor/id-movie-review-sentimentanalysis",
+        "labelMethod": "Publisher positive/negative labels. No neutral class.",
+        "count": 500
+      },
+      {
+        "id": "mobile_legends",
+        "name": "Mobile Legends",
+        "url": "https://github.com/rafihanifafikri/sentiment-analysis-mobile-legends",
+        "labelMethod": "Star rating proxy: 1–2 negative, 3 neutral, 4–5 positive",
+        "count": 468
+      },
+      {
+        "id": "lokananta_instagram",
+        "name": "Komentar Instagram Lokananta",
+        "url": "https://zenodo.org/records/15638548",
+        "labelMethod": "Publisher three-way labels with undocumented annotation method.",
+        "count": 423
+      },
+      {
+        "id": "ruangguru",
+        "name": "Ruangguru",
+        "url": "https://github.com/Nashrulabd/Analisis_Sentimen_Ruangguru/blob/1adfa5b206f4911d77f3466a022d5c5178c6117c/data_bersih_berlabel.csv",
+        "labelMethod": "Star rating proxy: 1–2 negative, 3 neutral, 4–5 positive",
+        "count": 418
+      },
+      {
+        "id": "coastal_tourism",
+        "name": "Wisata pantai",
+        "url": "https://github.com/sandykurniawan/ID-CoastSent-Dataset",
+        "labelMethod": "Publisher's fixed test split with unanimous three-person text labels.",
+        "count": 297
+      },
+      {
+        "id": "mpajak",
+        "name": "M-Pajak",
+        "url": "https://zenodo.org/records/23902118",
+        "labelMethod": "Published final human annotation",
+        "count": 295
+      },
+      {
+        "id": "hotel_reviews",
+        "name": "Ulasan hotel",
+        "url": "https://data.mendeley.com/datasets/9vhzg5wkf9/2",
+        "labelMethod": "Single common polarity of human-verified aspects in the publisher test set; omit mixed aspect polarities. No document-level human label was published.",
+        "count": 271
+      },
+      {
+        "id": "memorable_quotes",
+        "name": "Kutipan forum Kaskus (Memorable Quotes)",
+        "url": "https://github.com/fufufufafafa/fufufafa-memorable-quotes/tree/2c20cf0bcc73e6f27ffec7c061ea9c06a2b9a327",
+        "labelMethod": "Diagnostik berlabel AI dari teks, tanpa melihat prediksi model. Kutipan ambigu disisihkan.",
+        "count": 161
+      },
+      {
+        "id": "reddit_sarcasm",
+        "name": "Sindiran Reddit",
+        "url": "https://github.com/w11wo/id_sarcasm/blob/main/data/reddit_indonesia_sarcastic/README.md",
+        "labelMethod": "Prediction-blind AI polarity on a frozen subset of official Reddit test threads. The publisher tag only identifies sarcasm style. Ambiguous texts are excluded.",
+        "count": 98
+      },
+      {
+        "id": "tiktok_sarcasm",
+        "name": "Sindiran TikTok Indonesia",
+        "url": "https://doi.org/10.29408/edumatic.v10i1.33724",
+        "labelMethod": "Single AI reviewer assigned polarity without publisher style tags or sentiment model outputs to 100 deterministically selected official-test comments per platform, 50 per publisher style. Cases with no clear polarity, conflicting cues or insufficient context were excluded. Reviewer labels are diagnostic.",
+        "count": 71
+      }
+    ],
+    "models": {
+      "nb": {
+        "count": 6426289,
+        "correct": 4485223,
+        "accuracy": 0.6979491585267952,
+        "macroF1": 0.5505869135942135,
+        "macroF1Supported": 0.5505869135942135,
+        "confusionMatrix": [
+          [
+            2139663,
+            120118,
+            44295
+          ],
+          [
+            341833,
+            84995,
+            39568
+          ],
+          [
+            939365,
+            455887,
+            2260565
+          ]
+        ],
+        "perClass": {
+          "negative": {
+            "support": 2304076,
+            "recall": 0.9286425447771688,
+            "precision": 0.6254749900682898,
+            "f1": 0.7474887496578565
+          },
+          "neutral": {
+            "support": 466396,
+            "recall": 0.18223784080480965,
+            "precision": 0.12858547655068078,
+            "f1": 0.1507810920031648
+          },
+          "positive": {
+            "support": 3655817,
+            "recall": 0.6183474172804602,
+            "precision": 0.9642288012257147,
+            "f1": 0.7534908991216192
+          }
+        }
+      },
+      "svm": {
+        "count": 6426289,
+        "correct": 4613887,
+        "accuracy": 0.7179706670521665,
+        "macroF1": 0.5887141962325746,
+        "macroF1Supported": 0.5887141962325746,
+        "confusionMatrix": [
+          [
+            1944397,
+            289965,
+            69714
+          ],
+          [
+            271514,
+            146805,
+            48077
+          ],
+          [
+            537337,
+            595795,
+            2522685
+          ]
+        ],
+        "perClass": {
+          "negative": {
+            "support": 2304076,
+            "recall": 0.8438944722309507,
+            "precision": 0.7062193452969002,
+            "f1": 0.7689430220409055
+          },
+          "neutral": {
+            "support": 466396,
+            "recall": 0.3147647063868472,
+            "precision": 0.14217506888186215,
+            "f1": 0.1958756765519583
+          },
+          "positive": {
+            "support": 3655817,
+            "recall": 0.6900468486250816,
+            "precision": 0.955390240244562,
+            "f1": 0.8013238901048602
+          }
+        }
+      },
+      "mlp": {
+        "count": 6426289,
+        "correct": 4719677,
+        "accuracy": 0.7344327340398168,
+        "macroF1": 0.6085952321519739,
+        "macroF1Supported": 0.6085952321519739,
+        "confusionMatrix": [
+          [
+            1841994,
+            367904,
+            94178
+          ],
+          [
+            228492,
+            175887,
+            62017
+          ],
+          [
+            415792,
+            538229,
+            2701796
+          ]
+        ],
+        "perClass": {
+          "negative": {
+            "support": 2304076,
+            "recall": 0.7994501917471473,
+            "precision": 0.7408640546230149,
+            "f1": 0.7690429559068077
+          },
+          "neutral": {
+            "support": 466396,
+            "recall": 0.3771194435629808,
+            "precision": 0.16255429659340861,
+            "f1": 0.2271831342481607
+          },
+          "positive": {
+            "support": 3655817,
+            "recall": 0.7390402747183461,
+            "precision": 0.9453479734540802,
+            "f1": 0.8295596063009533
+          }
+        }
+      }
+    },
+    "confidenceAtLeast90": {
+      "nb": {
+        "count": 2710920,
+        "correct": 2328309,
+        "observedAccuracy": 0.8588630428046568,
+        "meanTopScore": 0.9622897941435236
+      },
+      "svm": {
+        "count": 2082454,
+        "correct": 1929484,
+        "observedAccuracy": 0.9265433954363458,
+        "meanTopScore": 0.9522231033669941
+      },
+      "mlp": {
+        "count": 2839931,
+        "correct": 2657040,
+        "observedAccuracy": 0.935600195920253,
+        "meanTopScore": 0.9667035423933676
+      }
+    }
+  }
+}

@@ -4,8 +4,13 @@ import './styles.css';
 const number = new Intl.NumberFormat('id-ID');
 const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
 const sentimentLabels = { positive: 'Positif', neutral: 'Netral', negative: 'Negatif' };
-const sentimentModelNames = { nb: 'Multinomial Naive Bayes', svm: 'Linear SVM' };
+const sentimentModelNames = {
+  nb: 'Multinomial Naive Bayes',
+  svm: 'Linear SVM',
+  mlp: 'Neural Network (MLP)',
+};
 const sentimentModelKeys = Object.keys(sentimentModelNames);
+const sentimentScoreKeys = Object.keys(sentimentLabels);
 const samples = [
   { label: 'positive', text: 'The food was amazing, porsinya juga pas.' },
   { label: 'neutral', text: 'The meeting starts at 10, link-nya ada di email.' },
@@ -14,7 +19,6 @@ const samples = [
 
 function Icon({ name, size = 20 }) {
   const paths = {
-    message: <><path d="M5 18 3 21V6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2Z" /><path d="M7 9h10m-10 4h7" /></>,
     arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
     diagonal: <path d="M7 17 17 7M7 7h10v10" />,
     warning: <><path d="m12 3 9 16H3L12 3Z" /><path d="M12 9v4m0 3h.01" /></>,
@@ -84,7 +88,7 @@ function usePredictor() {
 function Header() {
   return <header className="site-header">
     <div className="shell header-inner">
-      <a className="wordmark" href="/"><span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>Sentimen Indonesia</a>
+      <a className="wordmark" href="/sentiment"><span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>Sentimen Indonesia</a>
       <nav aria-label="Navigasi" className="main-nav"><a href="#evaluasi"><Icon name="data" size={17} /> Hasil pengujian</a></nav>
     </div>
   </header>;
@@ -93,17 +97,19 @@ function Header() {
 function Hero() {
   return <div className="hero shell">
     <div className="hero-copy">
-      <h1>Sentimen Indonesia</h1>
+      <h1>Sentimen<br className="hero-break" /> Indonesia</h1>
       <p>Analisis nada komentar berbahasa Indonesia, termasuk yang bercampur dengan bahasa Inggris.</p>
       <div className="legend" aria-label="Kategori sentimen">
         {Object.entries(sentimentLabels).map(([key, label]) => <span key={key}><i className={'dot ' + key} />{label}</span>)}
       </div>
     </div>
+    <img className="hero-image" src="/sentiment.webp" alt="" fetchPriority="high" width="960" height="560" />
   </div>;
 }
 
 function ResultPanel({ pending, error, children, idle }) {
-  return <section className="panel result-panel" aria-labelledby="result-title" aria-busy={pending}>
+  const hasResults = !pending && !error && children;
+  return <section className={hasResults ? 'panel result-panel has-results' : 'panel result-panel'} aria-labelledby="result-title" aria-busy={pending}>
     <h2 id="result-title">Hasil analisis</h2>
     <div className="result-region" aria-live="polite" aria-atomic="true">
       {pending ? <p className="state-note"><Icon name="data" /> Model sedang menghitung.</p>
@@ -128,26 +134,31 @@ function Scores({ scoreEntries }) {
 
 function SentimentResult({ result }) {
   const available = sentimentModelKeys.filter((key) => result.models?.[key]);
-  const selected = available.includes(result.selectedModel) ? result.models[result.selectedModel] : null;
-  if (!selected) return <p className="state-note">Hasil belum tersedia. Coba analisis lagi.</p>;
+  if (!available.includes(result.selectedModel)) return <p className="state-note">Hasil belum tersedia. Coba analisis lagi.</p>;
 
-  const contextNote = typeof result.contextNote === 'string' && result.contextNote.trim();
-  return <>
-    <div className="outcome"><i className={'dot ' + result.label} /><strong>{sentimentLabels[result.label]}</strong></div>
-    <p className="result-subtitle">Skor dari {sentimentModelNames[result.selectedModel]}</p>
-    {contextNote && <p className="result-subtitle">{contextNote}</p>}
-    <Scores scoreEntries={['positive', 'neutral', 'negative'].map((key) => ({ id: key, label: sentimentLabels[key], score: selected.scores[key] }))} />
-    <table className="comparison">
-      <caption>Perbandingan model</caption>
-      <thead><tr><th scope="col">Model</th><th scope="col">Sentimen</th><th scope="col">Skor kelas</th></tr></thead>
-      <tbody>{available.map((key) => {
-        const prediction = result.models[key];
-        return <tr key={key}>
-          <th scope="row">{sentimentModelNames[key]}</th><td>{sentimentLabels[prediction.label]}</td><td>{formatPercent(prediction.scores[prediction.label])}</td>
-        </tr>;
-      })}</tbody>
-    </table>
-  </>;
+  const displayOrder = [result.selectedModel, ...available.filter((key) => key !== result.selectedModel)];
+  const adjustedLabel = result.contextDecision !== result.models[result.selectedModel].label
+    ? result.contextDecision
+    : null;
+  return (
+    <>
+      {adjustedLabel && <p className="final-sentiment">Hasil akhir <strong>{sentimentLabels[adjustedLabel]}</strong></p>}
+      <div className="model-outcomes">
+        {displayOrder.map((key) => {
+          const prediction = result.models[key];
+          const isSelected = key === result.selectedModel;
+          return <section key={key} className={isSelected ? 'model-outcome is-selected' : 'model-outcome'} aria-labelledby={'outcome-' + key}>
+            <header className="model-outcome-header">
+              <h3 id={'outcome-' + key}>{sentimentModelNames[key]}</h3>
+              {isSelected && <span className="model-choice">Model pilihan</span>}
+            </header>
+            <div className="outcome"><i className={'dot ' + prediction.label} aria-hidden="true" /><strong>{sentimentLabels[prediction.label]}</strong></div>
+            <Scores scoreEntries={sentimentScoreKeys.map((id) => ({ id, label: sentimentLabels[id], score: prediction.scores[id] }))} />
+          </section>;
+        })}
+      </div>
+    </>
+  );
 }
 
 function SentimentTool({ state }) {
@@ -207,16 +218,36 @@ function SentimentTool({ state }) {
 }
 
 function Evaluation({ meta, metaError }) {
-  const entries = Object.entries(meta?.metrics || {}).filter(([key, value]) => sentimentModelKeys.includes(key) && value.test);
-  const testCount = meta?.dataset?.clean?.test;
+  const benchmark = meta?.webBenchmark;
+  const expanded = benchmark?.sources?.length > 4;
+  const entries = sentimentModelKeys.flatMap((key) => {
+    const metrics = benchmark?.models?.[key] ?? meta?.metrics?.[key]?.test;
+    return metrics ? [[key, metrics]] : [];
+  }).sort(([, a], [, b]) => b.macroF1 - a.macroF1 || b.accuracy - a.accuracy);
+  const testCount = benchmark?.count ?? meta?.dataset?.clean?.test;
   const paperLink = meta?.source?.paperUrl;
   const sourceLink = meta?.source?.url;
-  const examples = meta?.metrics?.[meta.selectedModel]?.test?.perClass;
+  const examples = entries.find(([key]) => key === meta?.selectedModel)?.[1].perClass;
   return <section className="evaluation shell" aria-labelledby="eval-title" id="evaluasi">
     <div className="eval-intro">
       <h2 id="eval-title">Hasil pengujian</h2>
-      <p>Evaluasi memakai pembagian uji resmi SmSA. Macro-F1 memberi bobot yang sama untuk setiap kelas.</p>
-      {(sourceLink || paperLink) && <div className="source-links">
+      <p>{expanded
+        ? 'Peringkat mengikuti macro-F1 gabungan. Label acuan mencakup anotasi teks dan rating pengguna.'
+        : benchmark
+        ? 'Data uji mencakup ulasan pengguna dan komentar berbahasa campuran. Model dipilih berdasarkan macro-F1 gabungan.'
+        : 'Evaluasi memakai pembagian uji resmi SmSA. Macro-F1 memberi bobot yang sama untuk setiap kelas.'}</p>
+      {expanded ? <details className="eval-sources">
+        <summary>{formatNumber(benchmark.sources.length)} kelompok data uji</summary>
+        <ul>
+          {benchmark.sources.map(({ id, name, url, count, labelMethod }) => <li key={id ?? url + name}>
+            <a href={url} target="_blank" rel="noreferrer">{name} <Icon name="diagonal" size={14} /></a>
+            <span className="eval-source-count">{formatNumber(count)} teks</span>
+            <p>{labelMethod}</p>
+          </li>)}
+        </ul>
+      </details> : benchmark ? <div className="source-links">
+        {benchmark.sources.map(({ name, url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{name} <Icon name="diagonal" size={14} /></a>)}
+      </div> : (sourceLink || paperLink) && <div className="source-links">
         {sourceLink && <a href={sourceLink} target="_blank" rel="noreferrer">{meta.source.name || 'Dataset'} <Icon name="diagonal" size={14} /></a>}
         {paperLink && <a href={paperLink} target="_blank" rel="noreferrer">Paper IndoNLU <Icon name="diagonal" size={14} /></a>}
       </div>}
@@ -225,18 +256,33 @@ function Evaluation({ meta, metaError }) {
       {entries.length ? <>
         <div className="eval-meta">
           <span><strong>{formatNumber(testCount)}</strong> data uji</span>
+          {expanded && Number.isFinite(benchmark.humanLabelCount) && <span>
+            <strong>{formatNumber(benchmark.humanLabelCount)}</strong> berlabel manusia
+          </span>}
         </div>
         <table className="test-table">
           <caption className="sr-only">Metrik pada data uji</caption>
           <thead><tr><th scope="col">Metode</th><th scope="col">Akurasi</th><th scope="col">Macro F1</th></tr></thead>
           <tbody>{entries.map(([key, row]) => <tr key={key}>
             <th scope="row">{sentimentModelNames[key]}{key === meta.selectedModel && <small>Model terpilih</small>}</th>
-            <td>{formatPercent(row.test.accuracy)}</td><td>{formatPercent(row.test.macroF1)}</td>
+            <td>{formatPercent(row.accuracy)}</td><td>{formatPercent(row.macroF1)}</td>
           </tr>)}</tbody>
         </table>
         {examples && <details className="class-detail">
           <summary>Recall per kelas · {sentimentModelNames[meta.selectedModel]}</summary>
-          <Scores scoreEntries={['positive', 'neutral', 'negative'].map((key) => ({ id: key, label: sentimentLabels[key], score: examples[key].recall }))} />
+          <Scores scoreEntries={sentimentScoreKeys.map((key) => ({ id: key, label: sentimentLabels[key], score: examples[key].recall }))} />
+        </details>}
+        {benchmark?.confidenceAtLeast90 && <details className="class-detail">
+          <summary>Seberapa akurat prediksi dengan skor ≥90%?</summary>
+          <p>Setiap baris mencakup teks yang mendapat skor tertinggi minimal 90% dari model tersebut. Jumlah dan teksnya bisa berbeda antar model.</p>
+          <table className="test-table">
+            <caption className="sr-only">Skor tinggi dan akurasi pada data uji utama</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">Rata-rata skor</th><th scope="col">Akurasi</th></tr></thead>
+            <tbody>{Object.entries(benchmark.confidenceAtLeast90).map(([key, row]) => <tr key={key}>
+              <th scope="row">{sentimentModelNames[key]}<small>{formatNumber(row.count)} teks</small></th>
+              <td>{formatPercent(row.meanTopScore)}</td><td>{formatPercent(row.observedAccuracy)}</td>
+            </tr>)}</tbody>
+          </table>
         </details>}
       </> : <p className="state-note">{metaError ? 'Data pengujian belum bisa dimuat. Muat ulang untuk mencoba lagi.' : 'Memuat hasil pengujian…'}</p>}
     </div>
@@ -254,7 +300,7 @@ export default function App() {
       <Evaluation meta={state.meta} metaError={state.metaError} />
     </main>
     <footer className="shell site-footer">
-      <span>Studio Prediksi</span>
+      <span>Sentimen Indonesia</span>
       <span>Makna sarkasme, sindiran, dan ungkapan kiasan bergantung pada konteks.</span>
     </footer>
   </div>;

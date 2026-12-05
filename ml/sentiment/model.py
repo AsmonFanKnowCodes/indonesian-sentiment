@@ -1,4 +1,4 @@
-"""Run Multinomial Naive Bayes and Linear SVM on local text."""
+"""Run the three local sentiment classifiers."""
 
 from functools import lru_cache
 import json
@@ -7,11 +7,13 @@ import unicodedata
 
 import joblib
 
-from .language import context_adjustment, lexical_probabilities, read_context
+from .language import context_adjustment, lexical_probabilities, read_context, weigh_actual_clause
 
 
 ARTIFACTS = Path(__file__).resolve().parent / "artifacts"
+# Keep the model list used by the two-model training and evaluation scripts.
 MODEL_NAMES = {"nb": "Multinomial Naive Bayes", "svm": "Linear SVM"}
+DEMO_MODEL_NAMES = {**MODEL_NAMES, "mlp": "Neural Network (MLP)"}
 CLASS_ORDER = ("negative", "neutral", "positive")
 MAX_LENGTH = 2000
 LABELS = {"negative": "Negatif", "neutral": "Netral", "positive": "Positif"}
@@ -29,24 +31,45 @@ def metadata():
             **json.loads((ARTIFACTS / f"{key}_metrics.json").read_text(encoding="utf-8")),
             "name": name,
         }
-        for key, name in MODEL_NAMES.items()
+        for key, name in DEMO_MODEL_NAMES.items()
     }
-    data["selectedModel"] = "svm"
+    if data.get("selectedModel") not in DEMO_MODEL_NAMES:
+        data["selectedModel"] = "svm"
     return data
 
 
-@lru_cache(maxsize=1)
-def load_models():
-    return {key: joblib.load(ARTIFACTS / f"{key}.joblib") for key in MODEL_NAMES}
+def review_flags(results, selected_model, policy):
+    scores = sorted(results[selected_model]["scores"].values(), reverse=True)
+    margin = scores[0] - scores[1]
+    minimum_margin = policy.get("minimumMargin", 0.0)
+    return {
+        "disagreement": len({item["label"] for item in results.values()}) > 1,
+        "closeScores": margin < minimum_margin,
+    }
 
 
-def score_model(model, texts):
-    contexts = [read_context(text) for text in texts]
+@lru_cache(maxsize=2)
+def load_models(names=tuple(MODEL_NAMES)):
+    return {key: joblib.load(ARTIFACTS / f"{key}.joblib") for key in names}
+
+
+def contextual_scores(model, texts, contexts):
     scored = lexical_probabilities(model, texts, [item.lexical_text for item in contexts])
-    return (
-        [context_adjustment(probability, item) for probability, item in zip(scored, contexts, strict=True)],
-        contexts,
-    )
+    adjusted = [context_adjustment(p, c) for p, c in zip(scored, contexts, strict=True)]
+    reversals = [(index, c.actual_clause) for index, c in enumerate(contexts) if c.actual_clause]
+    if reversals:
+        indices, clauses = zip(*reversals, strict=True)
+        clause_scores = lexical_probabilities(model, clauses, [read_context(c).lexical_text for c in clauses])
+        for index, probabilities in zip(indices, clause_scores, strict=True):
+            adjusted[index] = weigh_actual_clause(adjusted[index], probabilities)
+    return adjusted, scored
+
+
+def score_model(model, texts, contexts=None):
+    if contexts is None:
+        contexts = [read_context(text) for text in texts]
+    adjusted, _ = contextual_scores(model, texts, contexts)
+    return adjusted, contexts
 
 
 def predict(payload):
@@ -61,20 +84,31 @@ def predict(payload):
 
     context = read_context(normalized)
     results = {}
-    for name, model in load_models().items():
+    for name, model in load_models(tuple(DEMO_MODEL_NAMES)).items():
         if tuple(model.classes_) != CLASS_ORDER:
             raise ValueError("Sentiment models must use the same class order.")
-        probs = lexical_probabilities(model, [normalized], [context.lexical_text])[0]
-        adjusted = context_adjustment(probs, context)
-        scores = {label: float(score) for label, score in zip(CLASS_ORDER, adjusted, strict=True)}
+        adjusted, original = contextual_scores(model, [normalized], [context])
+        scores = {label: float(score) for label, score in zip(CLASS_ORDER, adjusted[0], strict=True)}
         results[name] = {"label": max(scores, key=scores.get), "scores": scores}
+        if context.direct_insult or results[name]["label"] != CLASS_ORDER[original[0].argmax()]:
+            initial = int(original[0].argmax())
+            results[name]["beforeContext"] = {
+                "label": CLASS_ORDER[initial],
+                "score": float(original[0][initial]),
+            }
 
-    selected_model = metadata()["selectedModel"]
+    meta = metadata()
+    selected_model = meta["selectedModel"]
     prediction = {
         "label": results[selected_model]["label"],
         "selectedModel": selected_model,
         "models": results,
+        "review": review_flags(results, selected_model, meta.get("comparisonPolicy", {})),
     }
     if context.note:
         prediction["contextNote"] = context.note
+    if context.identity_label:
+        # Preserve each classifier's actual distribution for comparison.
+        prediction["label"] = context.identity_label
+        prediction["contextDecision"] = context.identity_label
     return prediction

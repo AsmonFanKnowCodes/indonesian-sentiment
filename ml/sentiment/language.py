@@ -60,7 +60,9 @@ PRAISE_THEN_EVENT = re.compile(
     r"^(?:(?:oh|wah|wow|wih|oke|well)[\s,]+)?"
     r"(?:(?:layanan(?:nya)?|pelayanan(?:nya)?|servis(?:nya)?|support(?:nya)?|the service)"
     r"\s+(?:(?:memang|is|was)\s+)?)?"
-    r"[\"“]?(?:(?:hebat|bagus|keren|mantap|top|jago|profesional|efisien|cepat)(?: banget| sekali)?|"
+    r"[\"“]?(?:(?:hebat|bagus|keren|mantap|top|jago|profesional|efisien)(?: banget| sekali)?|"
+    r"(?:cepat|cepet|gercep)(?: banget| sekali)?(?: (?:balas|bales|jawab|respons|respon)nya)?|"
+    r"(?:super )?(?:fast|quick) (?:reply|response)|"
     r"luar biasa(?: (?:efisien|cepat|praktis|jelas|profesional|bagus))?|"
     r"terima kasih(?: sudah (?:transparan|membantu|menjelaskan|mempermudah))?|"
     r"(?:great|nice|excellent|fast|premium)(?: job| service| support)?|fantastic|amazing|"
@@ -76,6 +78,25 @@ REPORTED_PRAISE = re.compile(
 NEUTRAL_REPORT = re.compile(
     r"^(?:kutipan|contoh kalimat|transkrip|judul|menurut laporan|"
     r"(?:dia|mereka|petugas|admin|pelanggan|penulis) (?:bilang|mengatakan|menulis))\b"
+)
+DELAYED_REPLY = re.compile(
+    r"\b(?:(?:baru|akhirnya) di(?:jawab|balas|bales|respons|respon|tanggapi) (?:setelah )?"
+    r"|di(?:jawab|balas|bales|respons|respon|tanggapi) setelah )"
+    r"(?:(?:nunggu|menunggu) )?(?:sehari|seminggu|"
+    r"(?:[1-9]\d*|satu|dua|tiga|empat|lima|enam|tujuh|beberapa) (?:hari|minggu|bulan))\b"
+    r"|\b(?:answered|replied|responded) (?:after )?"
+    r"(?:[1-9]\d*|one|two|three|four|five|a few|several) (?:days?|weeks?)"
+    r"(?: later)?\b"
+)
+REPLY_WAS_QUICK = re.compile(
+    r"\b(?:lebih (?:cepat|cepet) dari (?:perkiraan|biasanya)|lebih awal dari jadwal|"
+    r"faster than (?:expected|usual)|ahead of schedule)\b"
+)
+EXPECTATION_REVERSAL = re.compile(
+    r"^(?:(?:gue|gw|gua|aku|saya) (?:kira|kirain|pikir)|kukira|kirain|"
+    r"i (?:thought|expected|assumed))\s+[^.!?]{1,120}?"
+    r"(?:[,.;!\s]+|[,.;!]+\s*(?:eh|oh|wah|wow|well)[,\s]+)"
+    r"(?:ternyata|turns out(?: that)?)\b[,:\s]+(?P<actual>.+)"
 )
 ADVERSE_EVENT = re.compile(
     r"\b(?:dibatalkan|dibatalin|dicancel|di-cancel|ke-cancel|batal total|rusak|crash(?:es|ed|ing)?|freez(?:es|ing)|froze|"
@@ -116,12 +137,52 @@ RECOVERY = re.compile(
     r"(?:issue|problem) (?:is |was |has been )?resolved)\b"
 )
 
+# A clipped taunt needs both a target and a put-down. Full matching keeps
+# descriptions of housing, quoted speech and negated insults out of this cue.
+ADDRESSEE = r"(?:lu|lo|loe|elo|elu|kau|kaw|kw|kamu|ente|anda)"
+RELATIVE = rf"(?:bapak|bokap|ayah|ibu|nyokap|emak|mak|mama|papa|keluarga)(?:mu| {ADDRESSEE})"
+PUT_DOWN = r"(?:goblok|goblog|tolol|bego|bodoh|idiot|dungu|pecundang|otak udang|sampah masyarakat)"
+DIRECT_TAUNT = re.compile(
+    rf"(?:(?:woi|woy|oi|hey|hei|(?:wk){{2,}}k?|haha+) )?"
+    rf"(?:{RELATIVE} (?:(?:tuh|itu) )?rumah(?:nya|nye)? kardus"
+    rf"|(?:{ADDRESSEE}|{RELATIVE}) (?:(?:tuh|itu|emang|memang|dasar) )?{PUT_DOWN}"
+    rf"|(?:dasar )?{PUT_DOWN} (?:(?:banget|amat) )?{ADDRESSEE}"
+    rf"|otak(?:mu| {ADDRESSEE}) (?:kosong|udang)"
+    rf"|dasar {PUT_DOWN}"
+    rf"|you(?:'re| are) (?:(?:a|an) )?(?:idiot|loser|moron))"
+    rf"(?: (?:banget|amat|sih|dah|deh|dong|gan|bro|(?:wk){{2,}}k?|haha+))*"
+)
+DENIED_INSULT = re.compile(
+    rf"^(?:{ADDRESSEE}|{RELATIVE}) (?:bukan|tidak|nggak|gak|ga|enggak) (?:orang )?{PUT_DOWN}"
+    rf"\s*[,.;!]\s*(?P<actual>\w.+)$"
+)
+
+# The same descriptor can occur in an ordinary question or in a taunting
+# address. Restrict this reading to the complete construction.
+IDENTITY_TERM = (
+    r"(?:gay|lesbian|biseksual|bisexual|homoseksual|heteroseksual|transgender|"
+    r"muslim|kristen|katolik|hindu|buddha|yahudi|orang (?:israel|palestina|indonesia))"
+)
+IDENTITY_DESCRIPTION = re.compile(
+    rf"(?:(?:apa|apakah|emang) )?(?:{ADDRESSEE}|aku|saya|gue|gw|dia|mereka)"
+    rf"(?: (?:itu|tuh|adalah|seorang|juga))* {IDENTITY_TERM}(?: (?:ya|kah|kan))?"
+)
+IDENTITY_TAUNT = re.compile(rf"dasar {ADDRESSEE}(?: (?:itu|tuh))? {IDENTITY_TERM}")
+
+
+def is_direct_taunt(text):
+    words = re.sub(r"[\s,.!:;…]+", " ", text).strip()
+    return DIRECT_TAUNT.fullmatch(words) is not None
+
 
 @dataclass(frozen=True)
 class Context:
     lexical_text: str
     sarcastic_contrast: bool = False
     note: str | None = None
+    actual_clause: str | None = None
+    direct_insult: bool = False
+    identity_label: str | None = None
 
 
 def has_unresolved_issue(text):
@@ -136,13 +197,47 @@ def has_unresolved_issue(text):
     return False
 
 
+def reply_delay_conflicts(praise, event):
+    if not re.search(r"\b(?:cepat|cepet|gercep|fast|quick)\b", praise) or REPLY_WAS_QUICK.search(event):
+        return False
+    return any(
+        not NEGATED_EVENT.search(CLAUSE_END.split(event[:delay.start()])[-1])
+        for delay in DELAYED_REPLY.finditer(event)
+    )
+
+
 def read_context(text):
     text = text.replace("\u2019", "'").replace("\u02bc", "'")
     lexical_text = LEXICAL.sub(lambda match: PHRASES[match.group()], text)
+    short = re.sub(r"[\s,!]+", " ", text.rstrip(".!? ")).strip()
+    if IDENTITY_TAUNT.fullmatch(short):
+        return Context(
+            lexical_text, identity_label="negative",
+            note="Sapaan “dasar” yang diarahkan ke seseorang bisa bernada mengejek. Maknanya juga bergantung pada hubungan penutur.",
+        )
+    if IDENTITY_DESCRIPTION.fullmatch(short):
+        return Context(
+            lexical_text, identity_label="neutral",
+            note="Kalimat hanya menyebut atau menanyakan identitas. Nada percakapan bisa memberi konteks tambahan.",
+        )
+    if is_direct_taunt(text):
+        return Context(
+            lexical_text,
+            direct_insult=True,
+            note="Terdeteksi kemungkinan ejekan langsung. Aturan konteks memberi bobot negatif pada skor model.",
+        )
+    denial = DENIED_INSULT.match(text)
+    if denial and "?" not in denial["actual"]:
+        return Context(
+            lexical_text,
+            actual_clause=denial["actual"].rstrip(" .,!"),
+            note="Pembicara menyangkal hinaan. Penilaian setelah bantahan ikut dipertimbangkan.",
+        )
     opener = PRAISE_THEN_EVENT.match(text)
     event = (opener.group("event") if opener else text).strip()
     marker = bool(IRONIC_MARKER.search(text) or REPORTED_PRAISE.match(text))
-    contrast = not NEUTRAL_REPORT.match(text) and has_unresolved_issue(event) and (
+    delayed_reply = opener is not None and reply_delay_conflicts(text[:opener.start("event")], event)
+    contrast = not NEUTRAL_REPORT.match(text) and (has_unresolved_issue(event) or delayed_reply) and (
         marker or (opener is not None and not BALANCED_OPEN.match(event))
     )
     if contrast:
@@ -152,16 +247,34 @@ def read_context(text):
         )
     if marker:
         return Context(lexical_text, note="Ada petunjuk ironi. Maksudnya bergantung pada konteks.")
+    reversal = EXPECTATION_REVERSAL.match(text)
+    if reversal:
+        actual = reversal.group("actual").strip()
+        if actual and "?" not in actual:
+            return Context(
+                lexical_text,
+                note="Kalimat membedakan dugaan awal dan penilaian setelah melihat hasil.",
+                actual_clause=actual,
+            )
     if FIGURATIVE.search(text):
         return Context(lexical_text, note="Ada ungkapan kiasan. Konteks dapat mengubah maknanya.")
     return Context(lexical_text)
 
 
 def context_adjustment(probabilities, context):
-    if not context.sarcastic_contrast:
+    if context.direct_insult and np.argmax(probabilities) == 0:
+        return probabilities
+    if not (context.sarcastic_contrast or context.direct_insult):
         return probabilities
     evidence = np.array([0.90, 0.06, 0.04])
     return 0.48 * probabilities + 0.52 * evidence
+
+
+def weigh_actual_clause(probabilities, actual_scores):
+    lower, top = sorted(actual_scores)[-2:]
+    if top < 0.68 or top - lower < 0.20:
+        return probabilities
+    return 0.30 * probabilities + 0.70 * actual_scores
 
 
 def lexical_probabilities(model, texts, lexical_texts):

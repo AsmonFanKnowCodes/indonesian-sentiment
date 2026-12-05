@@ -1,20 +1,27 @@
 # Indonesian Sentiment
 
-Classify Indonesian and Indonesian–English comments with Multinomial Naive Bayes and Linear SVM. The site compares both predictions and can flag some sarcastic phrasing.
+Classify Indonesian and Indonesian–English comments as positive, neutral, or negative. The web app compares Multinomial Naive Bayes, Linear SVM, and a Neural Network (MLP).
 
-[Run the notebook in Google Colab](https://colab.research.google.com/drive/1a42j1yYhXLnG4Cqj7jRbmxsWsNZodn9Y)
+[Open in Google Colab](https://colab.research.google.com/drive/1a42j1yYhXLnG4Cqj7jRbmxsWsNZodn9Y)
 
 ## Run locally
 
-Use Python 3.12 or 3.13 and Node.js 22 or newer. Create and activate a virtual environment named `.venv`, then run:
+Use Python 3.13 and Node.js 22 or newer. Create and activate a virtual environment named `.venv`, then run:
 
 ```sh
 python -m pip install -r requirements.txt
-python ml/sentiment/train.py --cache .cache/smsa --download
 npm ci
 npm run dev
 ```
 
-Open [the local app](http://127.0.0.1:4430). Run `npm test` after training.
+Open [the local app](http://127.0.0.1:4430). The repository includes the trained models.
 
-Training fetches the pinned [SmSA](https://aclanthology.org/2020.aacl-main.85/), [code-mixed corpus](https://doi.org/10.5281/zenodo.20695458), and [InSet lexicon](https://github.com/fajri91/InSet) sources. Sarcasm can depend on context outside the comment.
+## Evaluation
+
+| Model | Accuracy | Macro F1 |
+| --- | ---: | ---: |
+| Multinomial Naive Bayes | 69.79% | 55.06% |
+| Linear SVM | 71.80% | 58.87% |
+| **Neural Network (MLP)** | **73.44%** | **60.86%** |
+
+The benchmark covers 6,426,289 texts with human annotations and review rating labels.

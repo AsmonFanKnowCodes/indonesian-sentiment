@@ -1,4 +1,4 @@
-"""Run both fitted Python models using a small JSON-lines protocol."""
+"""Run the fitted sentiment models using a small JSON-lines protocol."""
 from importlib import import_module
 from pathlib import Path
 import contextlib
