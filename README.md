@@ -2,7 +2,7 @@
 
 Classify Indonesian and Indonesian–English comments as positive, neutral, or negative. Compare Multinomial Naive Bayes, Linear SVM, and a Neural Network (MLP) at an interactive 3D harbor, then launch into orbit to explore their benchmark scores.
 
-[Open in Google Colab](https://colab.research.google.com/drive/1a42j1yYhXLnG4Cqj7jRbmxsWsNZodn9Y)
+[Live demo](https://indonesian-sentiment.vercel.app/sentiment) · [Open in Google Colab](https://colab.research.google.com/drive/1a42j1yYhXLnG4Cqj7jRbmxsWsNZodn9Y)
 
 ## Run locally
 
