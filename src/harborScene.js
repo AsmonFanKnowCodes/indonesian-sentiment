@@ -105,7 +105,7 @@ function releaseScene(scene) {
   geometries.forEach((geometry) => geometry.dispose());
 }
 
-export function createHarborScene(canvas, { onContextLost, onSelect, onProject } = {}) {
+export function createHarborScene(canvas, { onReady, onContextLost, onSelect, onProject } = {}) {
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!gl) throw new Error('WebGL 2 is unavailable');
 
@@ -172,6 +172,7 @@ export function createHarborScene(canvas, { onContextLost, onSelect, onProject }
   let visible = false;
   let lost = false;
   let ready = false;
+  let hasDrawn = false;
   let timer = 0;
   let animation = 0;
   let time = 0;
@@ -237,6 +238,10 @@ export function createHarborScene(canvas, { onContextLost, onSelect, onProject }
     if (shadows) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     publishAnchors();
+    if (!hasDrawn) {
+      hasDrawn = true;
+      onReady?.();
+    }
   }
 
   function updateOutlines() {

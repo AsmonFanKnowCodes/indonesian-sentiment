@@ -32,6 +32,8 @@ const formatPercent = (value) => Number.isFinite(value) ? percent.format(value) 
 const formatNumber = (value) => Number.isFinite(value) ? number.format(value) : '—';
 const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
 const workspacePaths = { tes: '/sentiment', benchmark: '/benchmark' };
+const harborEntranceMinimum = 540;
+const harborEntranceMaximum = 1500;
 
 function pageFromUrl() {
   const { pathname, hash } = window.location;
@@ -223,6 +225,9 @@ function SentimentTool({ state, motionEnabled, active, actions, sceneRef }) {
   const [view, setView] = useState('overview');
   const [activeModel, setActiveModel] = useState(null);
   const [focusedClass, setFocusedClass] = useState(null);
+  const [harborReady, setHarborReady] = useState(false);
+  const [entrance, setEntrance] = useState(() => motionEnabled ? 'arriving' : 'done');
+  const [entranceStarted] = useState(() => performance.now());
   const maxLength = state.meta?.input?.maxLength || 2000;
   const sampleOptions = state.meta?.examples?.length ? state.meta.examples : samples;
   const [validation, setValidation] = useState('');
@@ -241,6 +246,18 @@ function SentimentTool({ state, motionEnabled, active, actions, sceneRef }) {
     return values.every(Number.isFinite) ? values : null;
   }, [modelScores]);
   const scoreText = Object.fromEntries(sentimentScoreKeys.map((key) => [key, formatPercent(modelScores?.[key])]));
+
+  useEffect(() => {
+    if (!motionEnabled) {
+      setEntrance('done');
+      return;
+    }
+    if (entrance !== 'arriving') return;
+    const duration = harborReady ? harborEntranceMinimum : harborEntranceMaximum;
+    const delay = Math.max(0, duration - (performance.now() - entranceStarted));
+    const timer = window.setTimeout(() => setEntrance('revealing'), delay);
+    return () => window.clearTimeout(timer);
+  }, [entrance, entranceStarted, harborReady, motionEnabled]);
 
   useEffect(() => {
     if (!active || focusNext.current !== view) return;
@@ -295,13 +312,28 @@ function SentimentTool({ state, motionEnabled, active, actions, sceneRef }) {
     void analyse(example.text);
   }
 
-  return <div className="harbor-workspace" id="prediksi" data-view={view}>
+  function dismissEntrance() {
+    if (entrance !== 'done') setEntrance('done');
+  }
+
+  return <div className="harbor-workspace" id="prediksi" data-view={view}
+    onPointerDownCapture={dismissEntrance} onFocusCapture={dismissEntrance}>
     <div className="harbor-intro shell">
       <h1>Analisis sentimen komentar</h1>
       <p>Tulis komentar di meja, lalu baca hasilnya di pilar.</p>
     </div>
     <HarborStage view={view} motionEnabled={motionEnabled} scores={scores} scoreText={scoreText}
-      focusedClass={focusedClass} onSelect={selectStation} actions={actions} sceneRef={sceneRef} />
+      focusedClass={focusedClass} onSelect={selectStation} actions={actions} sceneRef={sceneRef} onStartupReady={setHarborReady} />
+    {motionEnabled && entrance !== 'done' && <div className="harbor-arrival" data-phase={entrance} aria-hidden="true"
+      onAnimationEnd={(event) => {
+        if (event.target === event.currentTarget) setEntrance('done');
+      }}>
+      <div className="harbor-arrival-wave" />
+      <div className="harbor-arrival-brand">
+        <span className="harbor-arrival-light" />
+        <span className="harbor-arrival-title">Sentimen Indonesia</span>
+      </div>
+    </div>}
     {view !== 'overview' && <div className="harbor-drawer shell" onKeyDown={(event) => {
       if (event.key === 'Escape' && event.target.tagName !== 'SELECT') moveTo('overview');
     }}>

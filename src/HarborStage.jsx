@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChartColumn, Feather } from 'lucide-react';
-import { paintWinterCoast } from './winterCoastArtwork.js';
 
 const scoreStations = [
   { id: 'pos', key: 'positive', label: 'Positif' },
@@ -33,14 +32,12 @@ function StationButtons({ anchors, view, onSelect }) {
   </button>);
 }
 
-export default function HarborStage({ view, motionEnabled, scores, scoreText, focusedClass, onSelect, actions, sceneRef }) {
-  const stage = useRef(null);
+export default function HarborStage({ view, motionEnabled, scores, scoreText, focusedClass, onSelect, actions, sceneRef, onStartupReady }) {
   const canvas = useRef(null);
-  const fallback = useRef(null);
   const scene = sceneRef;
   const latest = useRef({ motionEnabled, view, scores, focusedClass, onSelect });
   const [anchors, setAnchors] = useState(null);
-  const [renderer, setRenderer] = useState('static');
+  const [renderer, setRenderer] = useState('loading');
 
   useEffect(() => { latest.current.onSelect = onSelect; }, [onSelect]);
   useEffect(() => {
@@ -61,30 +58,21 @@ export default function HarborStage({ view, motionEnabled, scores, scoreText, fo
   }, [focusedClass]);
 
   useEffect(() => {
-    const container = stage.current;
-    const art = fallback.current;
-    const ctx = art.getContext('2d', { alpha: false });
     let cancelled = false;
 
-    function paintFallback() {
-      const { clientWidth, clientHeight } = container;
-      if (!ctx || !clientWidth || !clientHeight) return;
-      const scale = Math.min(1, 512 / clientWidth, 320 / clientHeight);
-      const width = Math.max(1, Math.round(clientWidth * scale));
-      const height = Math.max(1, Math.round(clientHeight * scale));
-      if (width === art.width && height === art.height) return;
-      art.width = width;
-      art.height = height;
-      paintWinterCoast(ctx);
+    function useStaticHarbor() {
+      setRenderer('static');
+      onStartupReady(true);
     }
 
-    paintFallback();
-    const observer = new ResizeObserver(paintFallback);
-    observer.observe(container);
     import('./harborScene.js').then(({ createHarborScene }) => {
       if (cancelled) return;
       scene.current = createHarborScene(canvas.current, {
-        onContextLost: () => setRenderer('static'),
+        onReady: () => {
+          setRenderer('three');
+          onStartupReady(true);
+        },
+        onContextLost: useStaticHarbor,
         onSelect: (id) => latest.current.onSelect(id),
         onProject: (next) => setAnchors((current) => sameProjection(current, next) ? current : next),
       });
@@ -93,25 +81,22 @@ export default function HarborStage({ view, motionEnabled, scores, scoreText, fo
       scene.current.setView(state.view);
       scene.current.setScores(state.scores);
       scene.current.setSelectedClass(state.focusedClass);
-      setRenderer('three');
     }).catch(() => {
       if (cancelled) return;
       scene.current?.dispose();
       scene.current = null;
-      setRenderer('static');
+      useStaticHarbor();
     });
 
     return () => {
       cancelled = true;
-      observer.disconnect();
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [scene]);
+  }, [scene, onStartupReady]);
 
   const projected = renderer === 'three' && anchors?.desk && anchors?.pillars;
-  return <div className="harbor-stage" ref={stage} data-view={view} data-renderer={renderer}>
-    <canvas className="harbor-fallback" ref={fallback} width={1} height={1} aria-hidden="true" />
+  return <div className="harbor-stage" data-view={view} data-renderer={renderer}>
     <canvas className="harbor-canvas" ref={canvas} aria-hidden="true" />
     <div className="harbor-scene-actions shell">{actions}</div>
     {projected ? <div className="harbor-hotspots">

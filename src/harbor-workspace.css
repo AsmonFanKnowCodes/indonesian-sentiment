@@ -6,6 +6,7 @@
   --harbor-wood: #986849;
   --harbor-gold: #e9bf82;
   --harbor-berry: #7f3746;
+  --harbor-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --harbor-safe-top: env(safe-area-inset-top, 0px);
   --harbor-safe-bottom: env(safe-area-inset-bottom, 0px);
   --harbor-safe-left: env(safe-area-inset-left, 0px);
@@ -30,8 +31,7 @@
   background: linear-gradient(#aac5e0, #d7dfea 39%, #f6e3cc 57%, #6e9daf 57%, #3f738a);
 }
 
-.harbor-canvas,
-.harbor-fallback {
+.harbor-canvas {
   position: absolute;
   inset: 0;
   display: block;
@@ -40,11 +40,85 @@
   object-fit: fill;
   image-rendering: pixelated;
   touch-action: pan-y;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms var(--harbor-ease-out);
 }
 
-.harbor-stage:not([data-renderer='three']) .harbor-canvas { visibility: hidden; }
-.harbor-stage[data-renderer='three'] .harbor-fallback { visibility: hidden; }
-.harbor-fallback { pointer-events: none; }
+.harbor-stage[data-renderer='three'] .harbor-canvas {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.harbor-arrival {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  pointer-events: none;
+  padding: 1.5rem;
+  background: linear-gradient(#243751, #485c78 43%, #ad8e93 57%, #e5b792 65%);
+}
+
+.harbor-arrival-wave {
+  position: absolute;
+  inset: 65% 0 0;
+  border-top: 2px solid #f4dcb3a8;
+  background:
+    linear-gradient(#f1cba4a0 0 0) 42% 18% / min(22vw, 8rem) 2px,
+    linear-gradient(#eee6dc60 0 0) 56% 36% / min(32vw, 11rem) 2px,
+    linear-gradient(#eee6dc3d 0 0) 39% 55% / min(38vw, 14rem) 2px,
+    linear-gradient(#6d90a7, #375b76);
+  background-repeat: no-repeat;
+}
+
+.harbor-arrival-brand {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(.75rem, 2.8vw, 1.4rem);
+  width: min(100%, 42rem);
+  text-align: center;
+}
+
+.harbor-arrival-light {
+  width: clamp(2.6rem, 6vw, 4rem);
+  aspect-ratio: 1;
+  background: linear-gradient(135deg, #fff0c4, var(--harbor-gold));
+  clip-path: polygon(40% 0, 60% 0, 60% 20%, 75% 20%, 75% 40%, 100% 40%,
+    100% 60%, 75% 60%, 75% 80%, 60% 80%, 60% 100%, 40% 100%, 40% 80%,
+    25% 80%, 25% 60%, 0 60%, 0 40%, 25% 40%, 25% 20%, 40% 20%);
+  animation: harbor-arrival-rise 460ms var(--harbor-ease-out) both;
+}
+
+.harbor-arrival-title {
+  color: #fff4dd;
+  font: 600 clamp(2.6rem, 7vw, 5rem)/.97 var(--display);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  text-shadow: 2px 3px #243751;
+  animation: harbor-arrival-rise 460ms var(--harbor-ease-out) 55ms both;
+}
+
+.harbor-arrival[data-phase='revealing'] {
+  animation: harbor-arrival-reveal 240ms var(--harbor-ease-out) both;
+}
+
+@keyframes harbor-arrival-rise {
+  from { opacity: 0; transform: translateY(1rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes harbor-arrival-reveal {
+  to { opacity: 0; transform: translateY(-.65rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .harbor-canvas { transition: none; }
+  .harbor-arrival { display: none; }
+}
 
 .harbor-scene-actions {
   position: absolute;
