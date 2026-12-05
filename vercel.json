@@ -1,0 +1,21 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "regions": [
+    "sin1"
+  ],
+  "rewrites": [
+    {
+      "source": "/:page(sentiment|benchmark)",
+      "destination": "/index.html"
+    }
+  ],
+  "functions": {
+    "api/sentiment/meta.py": {
+      "excludeFiles": "{.cache/**,.venv/**,node_modules/**,dist/**,public/**,src/**,scripts/**,server/test/**,*.ipynb,ml/sentiment/artifacts/*.joblib}"
+    },
+    "api/sentiment/predict.py": {
+      "excludeFiles": "{.cache/**,.venv/**,node_modules/**,dist/**,public/**,src/**,scripts/**,server/test/**,*.ipynb}"
+    }
+  }
+}
