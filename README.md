@@ -1,12 +1,12 @@
 # Indonesian Sentiment
 
-Classify Indonesian and Indonesian–English comments as positive, neutral, or negative. The web app compares Multinomial Naive Bayes, Linear SVM, and a Neural Network (MLP).
+Classify Indonesian and Indonesian–English comments as positive, neutral, or negative. Compare Multinomial Naive Bayes, Linear SVM, and a Neural Network (MLP) at an interactive 3D harbor, then launch into orbit to explore their benchmark scores.
 
 [Open in Google Colab](https://colab.research.google.com/drive/1a42j1yYhXLnG4Cqj7jRbmxsWsNZodn9Y)
 
 ## Run locally
 
-Use Python 3.13 and Node.js 22 or newer. Create and activate a virtual environment named `.venv`, then run:
+Use Python 3.13 and Node.js 22.12 or newer. Create and activate a virtual environment named `.venv`, then run:
 
 ```sh
 python -m pip install -r requirements.txt
@@ -14,7 +14,7 @@ npm ci
 npm run dev
 ```
 
-Open [the local app](http://127.0.0.1:4430). The repository includes the trained models.
+Open the [sentiment demo](http://127.0.0.1:4430/sentiment) or [benchmark](http://127.0.0.1:4430/benchmark). The trained models are included.
 
 ## Evaluation
 

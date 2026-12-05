@@ -1,40 +1,97 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft, ArrowRight, ArrowUp, ChevronDown,
+  CircleAlert, GitFork, Layers, Network, ScanLine, X,
+} from 'lucide-react';
+import '@fontsource/pixelify-sans/latin-600.css';
+import BenchmarkPage from './BenchmarkPage.jsx';
+import HarborStage from './HarborStage.jsx';
+import LaunchFlight from './LaunchFlight.jsx';
 import './styles.css';
+import './harbor-workspace.css';
+import './orbit-handoff.css';
 
 const number = new Intl.NumberFormat('id-ID');
 const percent = new Intl.NumberFormat('id-ID', { style: 'percent', maximumFractionDigits: 1 });
 const sentimentLabels = { positive: 'Positif', neutral: 'Netral', negative: 'Negatif' };
-const sentimentModelNames = {
-  nb: 'Multinomial Naive Bayes',
-  svm: 'Linear SVM',
-  mlp: 'Neural Network (MLP)',
+const sentimentModels = {
+  mlp: { name: 'Neural Network (MLP)', short: 'MLP', Icon: Network },
+  svm: { name: 'Linear SVM', short: 'SVM', Icon: GitFork },
+  nb: { name: 'Multinomial Naive Bayes', short: 'Naive Bayes', Icon: Layers },
 };
-const sentimentModelKeys = Object.keys(sentimentModelNames);
+const sentimentModelKeys = Object.keys(sentimentModels);
 const sentimentScoreKeys = Object.keys(sentimentLabels);
+const scoreClassByStation = { pos: 'positive', neu: 'neutral', neg: 'negative' };
 const samples = [
   { label: 'positive', text: 'The food was amazing, porsinya juga pas.' },
   { label: 'neutral', text: 'The meeting starts at 10, link-nya ada di email.' },
   { label: 'negative', text: 'Delivery was late dan barangnya rusak.' },
 ];
 
-function Icon({ name, size = 20 }) {
-  const paths = {
-    arrow: <path d="M4 12h15m-6-6 6 6-6 6" />,
-    diagonal: <path d="M7 17 17 7M7 7h10v10" />,
-    warning: <><path d="m12 3 9 16H3L12 3Z" /><path d="M12 9v4m0 3h.01" /></>,
-    data: <><path d="M4 19V5m0 14h16M8 15l4-5 3 3 5-6" /></>,
-  };
-  return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"
-    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{paths[name]}</svg>;
-}
-
 const formatPercent = (value) => Number.isFinite(value) ? percent.format(value) : '—';
 const formatNumber = (value) => Number.isFinite(value) ? number.format(value) : '—';
+const reducedMotionQuery = '(prefers-reduced-motion: reduce)';
+const workspacePaths = { tes: '/sentiment', benchmark: '/benchmark' };
+
+function pageFromUrl() {
+  const { pathname, hash } = window.location;
+  const benchmark = pathname.replace(/\/$/, '') === workspacePaths.benchmark || ['#benchmark', '#evaluasi'].includes(hash);
+  return benchmark ? 'benchmark' : 'tes';
+}
+
+function useWorkspacePage() {
+  const [page, setPage] = useState(pageFromUrl);
+  const nextFocus = useRef(null);
+
+  useEffect(() => {
+    const sync = () => setPage(pageFromUrl());
+    window.addEventListener('hashchange', sync);
+    window.addEventListener('popstate', sync);
+    return () => {
+      window.removeEventListener('hashchange', sync);
+      window.removeEventListener('popstate', sync);
+    };
+  }, []);
+
+  useEffect(() => {
+    document.title = page === 'benchmark' ? 'Benchmark model · Sentimen Indonesia' : 'Sentimen Indonesia';
+    if (nextFocus.current !== page) return;
+    nextFocus.current = null;
+    document.getElementById(page === 'tes' ? 'panel-tes' : 'benchmark-title')?.focus({ preventScroll: true });
+  }, [page]);
+
+  function openPage(nextPage, focus = true) {
+    if (nextPage === page) return;
+    window.history.pushState(null, '', workspacePaths[nextPage]);
+    nextFocus.current = focus ? nextPage : null;
+    setPage(nextPage);
+    window.scrollTo(0, 0);
+  }
+
+  return { page, openPage };
+}
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => matchMedia(reducedMotionQuery).matches);
+
+  useEffect(() => {
+    const preference = matchMedia(reducedMotionQuery);
+    const sync = () => setReduced(preference.matches);
+    preference.addEventListener('change', sync);
+    sync();
+    return () => preference.removeEventListener('change', sync);
+  }, []);
+
+  return reduced;
+}
 
 async function getJson(path, init) {
-  const response = await fetch('/api/sentiment/' + path, init);
-  const json = await response.json();
-  if (!response.ok) throw new Error(json.error || 'Prediksi gagal. Coba lagi.');
+  const fallback = 'Layanan prediksi belum bisa dihubungi. Coba lagi sebentar.';
+  const response = await fetch('/api/sentiment/' + path, init).catch(() => {
+    throw new Error(fallback);
+  });
+  const json = await response.json().catch(() => null);
+  if (!response.ok || !json) throw new Error(json?.error || fallback);
   return json;
 }
 
@@ -74,7 +131,10 @@ function usePredictor() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload), signal: controller.signal,
       });
-      if (!controller.signal.aborted) setResult(output);
+      if (!controller.signal.aborted) {
+        setResult(output);
+        return output;
+      }
     } catch (failure) {
       if (!controller.signal.aborted) setError(failure.message);
     } finally {
@@ -85,88 +145,131 @@ function usePredictor() {
   return { meta, metaError, result, error, pending, reset, predict };
 }
 
-function Header() {
-  return <header className="site-header">
-    <div className="shell header-inner">
-      <a className="wordmark" href="/sentiment"><span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>Sentimen Indonesia</a>
-      <nav aria-label="Navigasi" className="main-nav"><a href="#evaluasi"><Icon name="data" size={17} /> Hasil pengujian</a></nav>
-    </div>
-  </header>;
-}
-
-function Hero() {
-  return <div className="hero shell">
-    <div className="hero-copy">
-      <h1>Sentimen<br className="hero-break" /> Indonesia</h1>
-      <p>Analisis nada komentar berbahasa Indonesia, termasuk yang bercampur dengan bahasa Inggris.</p>
-      <div className="legend" aria-label="Kategori sentimen">
-        {Object.entries(sentimentLabels).map(([key, label]) => <span key={key}><i className={'dot ' + key} />{label}</span>)}
-      </div>
-    </div>
-    <img className="hero-image" src="/sentiment.webp" alt="" fetchPriority="high" width="960" height="560" />
-  </div>;
-}
-
-function ResultPanel({ pending, error, children, idle }) {
-  const hasResults = !pending && !error && children;
-  return <section className={hasResults ? 'panel result-panel has-results' : 'panel result-panel'} aria-labelledby="result-title" aria-busy={pending}>
-    <h2 id="result-title">Hasil analisis</h2>
-    <div className="result-region" aria-live="polite" aria-atomic="true">
-      {pending ? <p className="state-note"><Icon name="data" /> Model sedang menghitung.</p>
-        : error ? <p className="state-note error" role="alert"><Icon name="warning" />{error}</p>
-          : children || <p className="state-note"><Icon name="data" />{idle}</p>}
-    </div>
-  </section>;
-}
-
-function Action({ busy, label }) {
-  return <button className="primary" type="submit" disabled={busy}>
-    {busy ? 'Menghitung…' : label}<Icon name="arrow" size={19} />
-  </button>;
-}
-
 function Scores({ scoreEntries }) {
   return <div className="score-bars">{scoreEntries.map(({ id, label, score }) => <div key={id} className="score-line">
     <div><span>{label}</span><strong>{formatPercent(score)}</strong></div>
-    <div className="score-track" aria-hidden="true"><span className={id} style={{ width: (score * 100) + '%' }} /></div>
+    <div className="score-track" aria-hidden="true"><span className={id} style={{ width: Number.isFinite(score) ? `${score * 100}%` : 0 }} /></div>
   </div>)}</div>;
 }
 
-function SentimentResult({ result }) {
-  const available = sentimentModelKeys.filter((key) => result.models?.[key]);
-  if (!available.includes(result.selectedModel)) return <p className="state-note">Hasil belum tersedia. Coba analisis lagi.</p>;
-
-  const displayOrder = [result.selectedModel, ...available.filter((key) => key !== result.selectedModel)];
-  const adjustedLabel = result.contextDecision !== result.models[result.selectedModel].label
-    ? result.contextDecision
-    : null;
-  return (
-    <>
-      {adjustedLabel && <p className="final-sentiment">Hasil akhir <strong>{sentimentLabels[adjustedLabel]}</strong></p>}
-      <div className="model-outcomes">
-        {displayOrder.map((key) => {
-          const prediction = result.models[key];
-          const isSelected = key === result.selectedModel;
-          return <section key={key} className={isSelected ? 'model-outcome is-selected' : 'model-outcome'} aria-labelledby={'outcome-' + key}>
-            <header className="model-outcome-header">
-              <h3 id={'outcome-' + key}>{sentimentModelNames[key]}</h3>
-              {isSelected && <span className="model-choice">Model pilihan</span>}
-            </header>
-            <div className="outcome"><i className={'dot ' + prediction.label} aria-hidden="true" /><strong>{sentimentLabels[prediction.label]}</strong></div>
-            <Scores scoreEntries={sentimentScoreKeys.map((id) => ({ id, label: sentimentLabels[id], score: prediction.scores[id] }))} />
-          </section>;
-        })}
-      </div>
-    </>
-  );
+function ModelPrediction({ modelKey, prediction, selected }) {
+  const { name, Icon } = sentimentModels[modelKey];
+  const label = prediction?.label;
+  return <div className={selected ? 'model-outcome is-selected' : 'model-outcome'}>
+    <Icon className="model-icon" size={19} aria-hidden="true" />
+    <div className="model-info">
+      {selected && <span className="model-choice">Model pilihan</span>}
+      <h3>{name}</h3>
+      {selected && label && <span className={'sentiment-label ' + label}><i className="dot" />{sentimentLabels[label]}</span>}
+    </div>
+    <div className="model-value">
+      {!selected && label && <span className={'sentiment-label ' + label}><i className="dot" />{sentimentLabels[label]}</span>}
+      {label ? <strong>{formatPercent(prediction.scores?.[label])}</strong> : <span className="empty-value" aria-hidden="true">—</span>}
+    </div>
+  </div>;
 }
 
-function SentimentTool({ state }) {
+function HarborResults({ result, primaryModel, model, onModelChange, focusedClass, openDesk }) {
+  const displayOrder = [primaryModel, ...sentimentModelKeys.filter((key) => key !== primaryModel)];
+  const predictions = result?.models;
+  const available = displayOrder.filter((key) => predictions?.[key]);
+  const adjustedLabel = result?.contextDecision;
+  const showAdjustment = adjustedLabel && adjustedLabel !== predictions?.[primaryModel]?.label;
+  const selectedClass = scoreClassByStation[focusedClass];
+
+  if (!available.length) return <div className="harbor-empty">
+    <p>Analisis komentar untuk melihat pilar naik sesuai skornya.</p>
+    <button className="harbor-action" type="button" onClick={openDesk}>Buka meja tulis <ArrowRight size={16} aria-hidden="true" /></button>
+  </div>;
+
+  return <>
+    {showAdjustment && <p className="context-result">Label akhir setelah penyesuaian konteks <strong>{sentimentLabels[adjustedLabel]}</strong></p>}
+    <label className="harbor-model-select">
+      <span>Model di pilar</span>
+      <select value={model} onChange={(event) => onModelChange(event.target.value)}>
+        {available.map((key) => <option key={key} value={key}>{sentimentModels[key].short}</option>)}
+      </select>
+    </label>
+    <div className="model-outcomes">
+      {available.map((key) => <ModelPrediction key={key} modelKey={key} selected={key === primaryModel} prediction={predictions[key]} />)}
+    </div>
+    <dl className="harbor-static-scores" aria-label="Skor tiap kelas">
+      {sentimentScoreKeys.map((key) => <div key={key}>
+        <dt>{sentimentLabels[key]}</dt><dd>{formatPercent(predictions[model]?.scores?.[key])}</dd>
+      </div>)}
+    </dl>
+    {selectedClass && <div className="harbor-class-detail" aria-live="polite">
+      <h3>Skor {sentimentLabels[selectedClass].toLowerCase()} tiap model</h3>
+      <dl>{available.map((key) => <div key={key}>
+        <dt>{sentimentModels[key].short}</dt><dd>{formatPercent(predictions[key].scores?.[selectedClass])}</dd>
+      </div>)}</dl>
+    </div>}
+    <details className="score-details">
+      <summary>Bandingkan semua skor <ChevronDown size={16} aria-hidden="true" /></summary>
+      <p>Skor menunjukkan seberapa kuat tiap model memilih label pada komentar ini.</p>
+      <div className="score-breakdown">
+        {available.map((key) => <div key={key}>
+          <h3>{sentimentModels[key].name}</h3>
+          <Scores scoreEntries={sentimentScoreKeys.map((id) => ({ id, label: sentimentLabels[id], score: predictions[key].scores?.[id] }))} />
+        </div>)}
+      </div>
+    </details>
+  </>;
+}
+
+function SentimentTool({ state, motionEnabled, active, actions, sceneRef }) {
   const [comment, setComment] = useState('');
   const [chosenSample, setChosenSample] = useState(null);
+  const [view, setView] = useState('overview');
+  const [activeModel, setActiveModel] = useState(null);
+  const [focusedClass, setFocusedClass] = useState(null);
   const maxLength = state.meta?.input?.maxLength || 2000;
   const sampleOptions = state.meta?.examples?.length ? state.meta.examples : samples;
   const [validation, setValidation] = useState('');
+  const field = useRef(null);
+  const drawerHeading = useRef(null);
+  const currentView = useRef('overview');
+  const focusNext = useRef(null);
+  const previousStation = useRef('desk');
+  const predictions = state.result?.models;
+  const selected = state.result?.selectedModel ?? state.meta?.selectedModel;
+  const primaryModel = sentimentModelKeys.includes(selected) ? selected : 'mlp';
+  const model = predictions?.[activeModel] ? activeModel : primaryModel;
+  const modelScores = predictions?.[model]?.scores;
+  const scores = useMemo(() => {
+    const values = sentimentScoreKeys.map((key) => modelScores?.[key]);
+    return values.every(Number.isFinite) ? values : null;
+  }, [modelScores]);
+  const scoreText = Object.fromEntries(sentimentScoreKeys.map((key) => [key, formatPercent(modelScores?.[key])]));
+
+  useEffect(() => {
+    if (!active || focusNext.current !== view) return;
+    focusNext.current = null;
+    if (view === 'desk') field.current?.focus();
+    else if (view === 'pillars') drawerHeading.current?.focus();
+    else document.getElementById(`harbor-${previousStation.current}-button`)?.focus();
+  }, [active, view]);
+
+  function moveTo(next) {
+    if (currentView.current === next) return;
+    currentView.current = next;
+    focusNext.current = next;
+    setView(next);
+  }
+
+  function selectStation(id) {
+    const isDesk = id === 'desk';
+    previousStation.current = isDesk ? 'desk' : 'pillars';
+    setFocusedClass((current) => Object.hasOwn(scoreClassByStation, id) && id !== current ? id : null);
+    moveTo(isDesk ? 'desk' : 'pillars');
+  }
+
+  async function analyse(text) {
+    setActiveModel(null);
+    setFocusedClass(null);
+    const result = await state.predict({ text });
+    if (result && currentView.current === 'desk') moveTo('pillars');
+  }
 
   function update(value) {
     setComment(value);
@@ -178,130 +281,153 @@ function SentimentTool({ state }) {
   function submit(event) {
     event.preventDefault();
     if (!/\p{L}/u.test(comment)) {
-      setValidation('Masukkan teks yang mengandung huruf.');
+      setValidation(comment.trim() ? 'Komentar perlu mengandung huruf.' : 'Masukkan komentar dulu.');
+      field.current?.focus();
       return;
     }
-    state.predict({ text: comment.trim() });
+    void analyse(comment.trim());
   }
 
   function useSample(example) {
     setComment(example.text);
     setChosenSample(example.label);
     setValidation('');
-    state.predict({ text: example.text });
+    void analyse(example.text);
   }
 
-  return <div className="workbench shell" id="prediksi">
-    <section className="panel input-panel" aria-labelledby="input-title">
-      <h2 id="input-title">Analisis komentar</h2>
-      <form onSubmit={submit}>
-        <label className="field-label" htmlFor="comment">Teks komentar</label>
-        <textarea autoComplete="off" id="comment" placeholder="Aplikasinya smooth dan gampang dipakai." required
+  return <div className="harbor-workspace" id="prediksi" data-view={view}>
+    <div className="harbor-intro shell">
+      <h1>Analisis sentimen komentar</h1>
+      <p>Tulis komentar di meja, lalu baca hasilnya di pilar.</p>
+    </div>
+    <HarborStage view={view} motionEnabled={motionEnabled} scores={scores} scoreText={scoreText}
+      focusedClass={focusedClass} onSelect={selectStation} actions={actions} sceneRef={sceneRef} />
+    {view !== 'overview' && <div className="harbor-drawer shell" onKeyDown={(event) => {
+      if (event.key === 'Escape' && event.target.tagName !== 'SELECT') moveTo('overview');
+    }}>
+      <section className={view === 'desk' ? 'harbor-editor' : 'harbor-results'} aria-labelledby="harbor-drawer-title">
+        <div className="harbor-drawer-title">
+          <h2 id="harbor-drawer-title" ref={drawerHeading} tabIndex={-1}>{view === 'desk' ? 'Meja tulis' : 'Pilar sentimen'}</h2>
+          <button className="harbor-close" type="button" onClick={() => moveTo('overview')} aria-label="Kembali ke dermaga" aria-keyshortcuts="Escape">
+            <X size={19} aria-hidden="true" />
+          </button>
+        </div>
+        {view === 'desk' ? <form onSubmit={submit} noValidate>
+        <label className="harbor-editor-label" htmlFor="comment">Komentar</label>
+        <textarea ref={field} autoComplete="off" id="comment" placeholder="Tulis atau tempel komentar di sini…" required
           maxLength={maxLength} value={comment} onChange={(event) => update(event.target.value)}
           aria-invalid={Boolean(validation)} aria-describedby={validation ? 'input-validation' : 'character-count'} />
-        <p className="character-count" id="character-count">{formatNumber(comment.length)} / {formatNumber(maxLength)} karakter</p>
+        <div className="field-meta">
+          <p className="character-count" id="character-count">{formatNumber(comment.length)} / {formatNumber(maxLength)} karakter</p>
+          {comment && <button className="clear-input" type="button" onClick={() => { update(''); field.current?.focus(); }}>
+            <X size={15} aria-hidden="true" /> Hapus teks
+          </button>}
+        </div>
         {validation && <p className="validation" id="input-validation" role="alert">{validation}</p>}
+        {state.error && <p className="result-error" role="alert"><CircleAlert size={17} aria-hidden="true" />{state.error}</p>}
         <div className="example-group">
           <span className="example-label">Coba contoh</span>
           <div className="examples">{sampleOptions.map((example) => <button type="button" key={example.label}
             aria-pressed={chosenSample === example.label} className="example" onClick={() => useSample(example)}>
-            <i className={'dot ' + example.label} />{sentimentLabels[example.label]}
+            <i className={'dot ' + example.label} aria-hidden="true" />{sentimentLabels[example.label]}
           </button>)}</div>
         </div>
-        <Action busy={state.pending} label="Analisis sentimen" />
-      </form>
-    </section>
-    <ResultPanel pending={state.pending} error={state.error} idle="Tulis komentar atau pilih salah satu contoh untuk melihat sentimennya.">
-      {state.result && <SentimentResult result={state.result} />}
-    </ResultPanel>
+        <button className="primary" type="submit" disabled={state.pending}>
+          <ScanLine size={19} aria-hidden="true" />
+          {state.pending ? 'Menganalisis…' : 'Analisis sentimen'}
+          <ArrowRight className="action-arrow" size={19} aria-hidden="true" />
+        </button>
+        </form> : <HarborResults result={state.result} primaryModel={primaryModel} model={model} onModelChange={setActiveModel}
+          focusedClass={focusedClass} openDesk={() => selectStation('desk')} />}
+      </section>
+    </div>}
   </div>;
-}
-
-function Evaluation({ meta, metaError }) {
-  const benchmark = meta?.webBenchmark;
-  const expanded = benchmark?.sources?.length > 4;
-  const entries = sentimentModelKeys.flatMap((key) => {
-    const metrics = benchmark?.models?.[key] ?? meta?.metrics?.[key]?.test;
-    return metrics ? [[key, metrics]] : [];
-  }).sort(([, a], [, b]) => b.macroF1 - a.macroF1 || b.accuracy - a.accuracy);
-  const testCount = benchmark?.count ?? meta?.dataset?.clean?.test;
-  const paperLink = meta?.source?.paperUrl;
-  const sourceLink = meta?.source?.url;
-  const examples = entries.find(([key]) => key === meta?.selectedModel)?.[1].perClass;
-  return <section className="evaluation shell" aria-labelledby="eval-title" id="evaluasi">
-    <div className="eval-intro">
-      <h2 id="eval-title">Hasil pengujian</h2>
-      <p>{expanded
-        ? 'Peringkat mengikuti macro-F1 gabungan. Label acuan mencakup anotasi teks dan rating pengguna.'
-        : benchmark
-        ? 'Data uji mencakup ulasan pengguna dan komentar berbahasa campuran. Model dipilih berdasarkan macro-F1 gabungan.'
-        : 'Evaluasi memakai pembagian uji resmi SmSA. Macro-F1 memberi bobot yang sama untuk setiap kelas.'}</p>
-      {expanded ? <details className="eval-sources">
-        <summary>{formatNumber(benchmark.sources.length)} kelompok data uji</summary>
-        <ul>
-          {benchmark.sources.map(({ id, name, url, count, labelMethod }) => <li key={id ?? url + name}>
-            <a href={url} target="_blank" rel="noreferrer">{name} <Icon name="diagonal" size={14} /></a>
-            <span className="eval-source-count">{formatNumber(count)} teks</span>
-            <p>{labelMethod}</p>
-          </li>)}
-        </ul>
-      </details> : benchmark ? <div className="source-links">
-        {benchmark.sources.map(({ name, url }) => <a key={url} href={url} target="_blank" rel="noreferrer">{name} <Icon name="diagonal" size={14} /></a>)}
-      </div> : (sourceLink || paperLink) && <div className="source-links">
-        {sourceLink && <a href={sourceLink} target="_blank" rel="noreferrer">{meta.source.name || 'Dataset'} <Icon name="diagonal" size={14} /></a>}
-        {paperLink && <a href={paperLink} target="_blank" rel="noreferrer">Paper IndoNLU <Icon name="diagonal" size={14} /></a>}
-      </div>}
-    </div>
-    <div className="eval-data">
-      {entries.length ? <>
-        <div className="eval-meta">
-          <span><strong>{formatNumber(testCount)}</strong> data uji</span>
-          {expanded && Number.isFinite(benchmark.humanLabelCount) && <span>
-            <strong>{formatNumber(benchmark.humanLabelCount)}</strong> berlabel manusia
-          </span>}
-        </div>
-        <table className="test-table">
-          <caption className="sr-only">Metrik pada data uji</caption>
-          <thead><tr><th scope="col">Metode</th><th scope="col">Akurasi</th><th scope="col">Macro F1</th></tr></thead>
-          <tbody>{entries.map(([key, row]) => <tr key={key}>
-            <th scope="row">{sentimentModelNames[key]}{key === meta.selectedModel && <small>Model terpilih</small>}</th>
-            <td>{formatPercent(row.accuracy)}</td><td>{formatPercent(row.macroF1)}</td>
-          </tr>)}</tbody>
-        </table>
-        {examples && <details className="class-detail">
-          <summary>Recall per kelas · {sentimentModelNames[meta.selectedModel]}</summary>
-          <Scores scoreEntries={sentimentScoreKeys.map((key) => ({ id: key, label: sentimentLabels[key], score: examples[key].recall }))} />
-        </details>}
-        {benchmark?.confidenceAtLeast90 && <details className="class-detail">
-          <summary>Seberapa akurat prediksi dengan skor ≥90%?</summary>
-          <p>Setiap baris mencakup teks yang mendapat skor tertinggi minimal 90% dari model tersebut. Jumlah dan teksnya bisa berbeda antar model.</p>
-          <table className="test-table">
-            <caption className="sr-only">Skor tinggi dan akurasi pada data uji utama</caption>
-            <thead><tr><th scope="col">Model</th><th scope="col">Rata-rata skor</th><th scope="col">Akurasi</th></tr></thead>
-            <tbody>{Object.entries(benchmark.confidenceAtLeast90).map(([key, row]) => <tr key={key}>
-              <th scope="row">{sentimentModelNames[key]}<small>{formatNumber(row.count)} teks</small></th>
-              <td>{formatPercent(row.meanTopScore)}</td><td>{formatPercent(row.observedAccuracy)}</td>
-            </tr>)}</tbody>
-          </table>
-        </details>}
-      </> : <p className="state-note">{metaError ? 'Data pengujian belum bisa dimuat. Muat ulang untuk mencoba lagi.' : 'Memuat hasil pengujian…'}</p>}
-    </div>
-  </section>;
 }
 
 export default function App() {
   const state = usePredictor();
-  return <div className="app app-sentiment">
-    <a className="skip-link" href="#prediksi">Langsung ke alat prediksi</a>
-    <Header />
-    <main>
-      <Hero />
-      <SentimentTool state={state} />
-      <Evaluation meta={state.meta} metaError={state.metaError} />
+  const reducedMotion = useReducedMotion();
+  const { page, openPage } = useWorkspacePage();
+  const [direction, setDirection] = useState(null);
+  const harborScene = useRef(null);
+  const benchmarkPanel = useRef(null);
+  const flightActive = useRef(false);
+  const flightFocus = useRef(null);
+  const isTest = page === 'tes';
+
+  useEffect(() => {
+    if (direction || !flightFocus.current) return;
+    document.getElementById(flightFocus.current)?.focus({ preventScroll: true });
+    flightFocus.current = null;
+  }, [direction, page]);
+
+  function updateFlight(progress, travel, presentation) {
+    harborScene.current?.setAscent(Math.min(1, progress / 0.57));
+    if (!Number.isFinite(presentation)) return;
+    const arrival = travel === 'ascent';
+    const eased = arrival ? 1 - (1 - presentation) ** 3 : presentation ** 2;
+    const offset = arrival ? 40 * (1 - eased) : -40 * eased;
+    const visibility = arrival ? eased : 1 - eased;
+    benchmarkPanel.current?.style.setProperty('--orbit-panel-y', `${offset}px`);
+    benchmarkPanel.current?.style.setProperty('--orbit-panel-visibility', String(visibility));
+  }
+
+  function finishFlight(target) {
+    harborScene.current?.setAscent(0);
+    benchmarkPanel.current?.style.removeProperty('--orbit-panel-y');
+    benchmarkPanel.current?.style.removeProperty('--orbit-panel-visibility');
+    flightActive.current = false;
+    flightFocus.current = target;
+    setDirection(null);
+  }
+
+  function handoff() {
+    if (!flightActive.current) return;
+    if (direction === 'ascent') {
+      updateFlight(1, direction, 0);
+      openPage('benchmark', false);
+    } else {
+      harborScene.current?.setAscent(1);
+      openPage('tes', false);
+    }
+  }
+
+  function finishAtCurrentPage() {
+    finishFlight(pageFromUrl() === 'tes' ? 'launch-to-benchmark' : 'benchmark-title');
+  }
+
+  function navigate(event, nextPage) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (nextPage === page || flightActive.current) return;
+    if (!reducedMotion) {
+      flightActive.current = true;
+      if (isTest) void import('./benchmarkScene.js').catch(() => {});
+      setDirection(isTest ? 'ascent' : 'descent');
+      return;
+    }
+    openPage(nextPage);
+  }
+
+  const benchmarkControl = <a id="launch-to-benchmark" className="harbor-benchmark-link" aria-label="Luncur ke Benchmark"
+    href={workspacePaths.benchmark} onClick={(event) => navigate(event, 'benchmark')}>
+    Benchmark <ArrowUp size={18} aria-hidden="true" />
+  </a>;
+  const backControl = <a className="benchmark-back" href={workspacePaths.tes} onClick={(event) => navigate(event, 'tes')}>
+    <ArrowLeft size={17} aria-hidden="true" />Kembali ke dermaga
+  </a>;
+  return <div className="app app-sentiment" data-workspace={page} data-flight={direction ? 'active' : undefined}>
+    <a className="skip-link" href={isTest ? '#harbor-desk-button' : '#evaluasi'}>{isTest ? 'Langsung ke meja tulis' : 'Langsung ke benchmark'}</a>
+    <main inert={Boolean(direction) || undefined}>
+      <section className="workspace-panel" id="panel-tes" aria-label="Tes Sentimen" tabIndex={-1} hidden={!isTest}>
+        <SentimentTool state={state} active={isTest} motionEnabled={isTest && !reducedMotion} actions={benchmarkControl} sceneRef={harborScene} />
+      </section>
+      <div className="workspace-panel" id="panel-benchmark" ref={benchmarkPanel} hidden={isTest}>
+        <BenchmarkPage meta={state.meta} metaError={state.metaError} backControl={backControl} motionEnabled={!isTest && !reducedMotion}
+          models={sentimentModels} labels={sentimentLabels} formatPercent={formatPercent} formatNumber={formatNumber} />
+      </div>
     </main>
-    <footer className="shell site-footer">
-      <span>Sentimen Indonesia</span>
-      <span>Makna sarkasme, sindiran, dan ungkapan kiasan bergantung pada konteks.</span>
-    </footer>
+    {(direction || !isTest) && <LaunchFlight direction={direction} inOrbit={!isTest} onProgress={updateFlight}
+      onHandoff={handoff} onFinish={finishAtCurrentPage} onCancel={finishAtCurrentPage} />}
   </div>;
 }

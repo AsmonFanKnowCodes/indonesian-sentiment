@@ -49,7 +49,7 @@ async function readJson(request) {
 }
 
 async function staticFile(req, res, pathname) {
-  if (["/", "/sentiment", "/sentiment/"].includes(pathname)) pathname = "/index.html";
+  if (["/", "/sentiment", "/sentiment/", "/benchmark", "/benchmark/"].includes(pathname)) pathname = "/index.html";
   const decoded = decodeURIComponent(pathname);
   if (decoded.includes("\\") || decoded.includes("\0") || decoded.includes(":")) {
     throw new InferenceError(400, "Alamat tidak valid.");

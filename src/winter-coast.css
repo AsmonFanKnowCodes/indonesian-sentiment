@@ -1,0 +1,21 @@
+.winter-coast {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(#bacfe9, #f9dac7 48%, #85b7c9 49%, #639fb9);
+}
+
+.winter-coast canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.winter-coast__render { visibility: hidden; }
+.winter-coast[data-renderer='three'] .winter-coast__render { visibility: visible; }
+.winter-coast[data-renderer='three'] .winter-coast__art { visibility: hidden; }

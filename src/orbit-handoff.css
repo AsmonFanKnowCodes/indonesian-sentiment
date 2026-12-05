@@ -1,0 +1,16 @@
+html { scrollbar-gutter: stable; }
+
+html:has(.app[data-workspace='benchmark'], .app[data-flight='active']) {
+  background-color: #0b1122;
+  scrollbar-color: #4b5f76 #0b1122;
+}
+
+.app[data-flight='active'] #panel-benchmark {
+  opacity: var(--orbit-panel-visibility, 1);
+  transform: translateY(var(--orbit-panel-y, 0px));
+  will-change: opacity, transform;
+}
+
+.app[data-flight='active'] #panel-benchmark .benchmark-static {
+  visibility: hidden;
+}

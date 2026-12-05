@@ -1,0 +1,54 @@
+.launch-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 12;
+  overflow: hidden;
+  isolation: isolate;
+  pointer-events: auto;
+}
+
+.launch-flight[data-layer='background'] {
+  z-index: 0;
+  pointer-events: none;
+  --flight-sky-initial-opacity: 1;
+}
+
+.launch-flight canvas,
+.launch-flight-fallback {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.launch-flight canvas { image-rendering: pixelated; }
+.launch-flight:not([data-renderer='three']) canvas { visibility: hidden; }
+.launch-flight[data-renderer='three'] .launch-flight-fallback { visibility: hidden; }
+
+.launch-flight-fallback::before,
+.launch-flight-fallback::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.launch-flight-fallback::before {
+  background:
+    radial-gradient(ellipse 59% 73% at 29% 153%, #142b44 0 97%, #71a7e1 97.75%, #3e689d 98.4%, transparent 100%),
+    radial-gradient(circle, #d5d8e2 0 1px, transparent 1.5px) 10px 19px / 89px 151px,
+    radial-gradient(circle, #6f92c8 0 1px, transparent 1.5px) 41px 23px / 131px 113px,
+    linear-gradient(#080d1c, #151d35);
+  opacity: var(--flight-sky-opacity, var(--flight-sky-initial-opacity, 0));
+}
+
+.launch-flight-fallback::after {
+  top: var(--flight-cloud-y, 34vh);
+  height: 130vh;
+  background: linear-gradient(180deg, #dbe2f000 2%, #eaeafa 20%, #f3ddc6 38%, #a6bcdf 48%, #9aaacc00 72%);
+  opacity: var(--flight-cloud-opacity, 0);
+}
+
+.app[data-flight='active'] :is(.harbor-intro, .harbor-hotspots, .harbor-drawer, .harbor-scene-actions, .harbor-menu, .skip-link) {
+  visibility: hidden;
+}
