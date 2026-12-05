@@ -50,7 +50,13 @@ def review_flags(results, selected_model, policy):
 
 @lru_cache(maxsize=2)
 def load_models(names=tuple(MODEL_NAMES)):
-    return {key: joblib.load(ARTIFACTS / f"{key}.joblib") for key in names}
+    models = {}
+    for key in names:
+        path = ARTIFACTS / f"{key}.joblib"
+        if key == "mlp" and not path.is_file():
+            path = ARTIFACTS / "mlp-inference.joblib"
+        models[key] = joblib.load(path)
+    return models
 
 
 def contextual_scores(model, texts, contexts):

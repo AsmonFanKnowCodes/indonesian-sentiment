@@ -16,6 +16,18 @@ npm run dev
 
 Open the [sentiment demo](http://127.0.0.1:4430/sentiment) or [benchmark](http://127.0.0.1:4430/benchmark). The trained models are included.
 
+## Build for Vercel
+
+The prediction function bundles `mlp-inference.joblib`. Regenerate it and its SHA-256 manifest whenever the full `mlp.joblib` changes.
+
+```sh
+python -m scripts.compact_mlp
+node scripts/check-vercel-model.mjs
+```
+
+Include `mlp-inference.joblib` and `mlp-inference-manifest.json` in the release. The Vercel build checks both model files against the manifest before running Vite.
+
+
 ## Evaluation
 
 | Model | Accuracy | Macro F1 |

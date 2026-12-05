@@ -1,6 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
+  "buildCommand": "node scripts/check-vercel-model.mjs && npm run build",
   "regions": [
     "sin1"
   ],
@@ -12,10 +13,11 @@
   ],
   "functions": {
     "api/sentiment/meta.py": {
-      "excludeFiles": "{.cache/**,.venv/**,node_modules/**,dist/**,public/**,src/**,scripts/**,server/test/**,*.ipynb,ml/sentiment/artifacts/*.joblib}"
+      "excludeFiles": "{.cache/**,.venv/**,node_modules/**,dist/**,public/**,src/**,scripts/**,server/test/**,uas/**,*.ipynb,ml/sentiment/artifacts/*.joblib,ml/sentiment/artifacts/mlp-inference-manifest.json}"
     },
     "api/sentiment/predict.py": {
-      "excludeFiles": "{.cache/**,.venv/**,node_modules/**,dist/**,public/**,src/**,scripts/**,server/test/**,*.ipynb}"
+      "includeFiles": "{ml/sentiment/artifacts/mlp-inference.joblib,uas/web_eval/train_upgrade.py}",
+      "excludeFiles": "{.cache/**,.venv/**,node_modules/**,dist/**,public/**,src/**,scripts/**,server/test/**,*.ipynb,ml/sentiment/artifacts/mlp.joblib,ml/sentiment/artifacts/mlp-inference-manifest.json}"
     }
   }
 }

@@ -7,3 +7,4 @@ ml/sentiment/artifacts/*
 !ml/sentiment/artifacts/*.joblib
 !ml/sentiment/artifacts/metadata.json
 !ml/sentiment/artifacts/*_metrics.json
+!ml/sentiment/artifacts/mlp-inference-manifest.json
