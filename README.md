@@ -2,7 +2,11 @@
 
 Classify Indonesian and Indonesian–English comments as positive, neutral, or negative. Compare Multinomial Naive Bayes, Linear SVM, and a Neural Network (MLP) at an interactive 3D harbor, then launch into orbit to explore their benchmark scores.
 
-[Live demo](https://indonesian-sentiment.vercel.app/sentiment) · [Experiments in Colab](https://colab.research.google.com/github/AsmonFanKnowCodes/indonesian-sentiment/blob/main/Sentiment%20Experiments.ipynb) · [Quick demo in Colab](https://colab.research.google.com/github/AsmonFanKnowCodes/indonesian-sentiment/blob/main/Indonesian%20Sentiment.ipynb)
+[Open experiments in Colab](https://colab.research.google.com/github/AsmonFanKnowCodes/indonesian-sentiment/blob/main/Sentiment%20Experiments.ipynb) · [View notebook](Sentiment%20Experiments.ipynb) · [Download .ipynb](https://raw.githubusercontent.com/AsmonFanKnowCodes/indonesian-sentiment/main/Sentiment%20Experiments.ipynb)
+
+Use **Run all** to reproduce the initial training and evaluation. Run only the prediction cell in **Section 8** to try the pretrained website models.
+
+[Live demo](https://indonesian-sentiment.vercel.app/sentiment) · [Quick demo in Colab](https://colab.research.google.com/github/AsmonFanKnowCodes/indonesian-sentiment/blob/main/Indonesian%20Sentiment.ipynb)
 
 ## Run locally
 
